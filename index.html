@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mommy's Spoon – Made With Love</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+  :root {
+    --cream: #FCF6ED;
+    --cream-deep: #F6EBDA;
+    --pink: #E45D73;
+    --pink-soft: #F2A9B5;
+    --pink-tint: #FBE7EA;
+    --brown: #5A4033;
+    --brown-soft: #8A7263;
+    --white: #FFFDFA;
+    --shadow-sm: 0 4px 18px rgba(90, 64, 51, 0.08);
+    --shadow-md: 0 14px 40px rgba(90, 64, 51, 0.12);
+    --shadow-lg: 0 24px 60px rgba(90, 64, 51, 0.16);
+    --serif: "Playfair Display", Georgia, serif;
+    --sans: "Plus Jakarta Sans", system-ui, sans-serif;
+    --maxw: 1180px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    color: var(--brown);
+    background: var(--cream);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.1; color: var(--brown); }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+
+  .eyebrow {
+    font-family: var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.32em;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pink);
+  }
+
+  /* ---------- header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(252, 246, 237, 0.82);
+    backdrop-filter: saturate(140%) blur(12px);
+    border-bottom: 1px solid rgba(90, 64, 51, 0.07);
+    transition: box-shadow .3s ease;
+  }
+  header.scrolled { box-shadow: var(--shadow-sm); }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+  .brand {
+    font-family: var(--serif); font-size: 25px; font-weight: 600;
+    color: var(--pink); display: flex; align-items: baseline; gap: 2px;
+  }
+  .brand span { color: var(--brown); font-style: italic; font-size: 18px; }
+  .nav-right { display: flex; align-items: center; gap: 26px; }
+  .nav-links { display: flex; align-items: center; gap: 32px; }
+  .nav-links a {
+    font-size: 15px; font-weight: 500; color: var(--brown);
+    position: relative; padding: 4px 0;
+  }
+  .nav-links a::after {
+    content: ""; position: absolute; left: 0; bottom: -2px;
+    width: 0; height: 1.5px; background: var(--pink); transition: width .28s ease;
+  }
+  .nav-links a:hover { color: var(--pink); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .cart-btn {
+    position: relative; background: var(--pink); color: #fff;
+    border: none; cursor: pointer; width: 46px; height: 46px;
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 20px rgba(228, 93, 115, 0.28);
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .cart-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(228, 93, 115, 0.38); }
+  .cart-btn svg { width: 22px; height: 22px; }
+  .cart-count {
+    position: absolute; top: -7px; right: -7px;
+    min-width: 22px; height: 22px; padding: 0 6px;
+    background: var(--brown); color: #fff; font-family: var(--sans);
+    font-size: 12px; font-weight: 700; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--cream); transform: scale(0); transition: transform .25s cubic-bezier(.2,1.4,.4,1);
+  }
+  .cart-count.show { transform: scale(1); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: var(--sans); font-weight: 600; font-size: 15px;
+    padding: 12px 24px; border-radius: 999px;
+    background: var(--pink); color: #fff; cursor: pointer; border: none;
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, background .25s ease;
+    box-shadow: 0 8px 22px rgba(228, 93, 115, 0.28);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(228, 93, 115, 0.36); background: #db4f66; }
+  .btn:active { transform: translateY(0); }
+  .btn.ghost { background: transparent; color: var(--brown); box-shadow: none; border: 1.5px solid rgba(90, 64, 51, 0.18); }
+  .btn.ghost:hover { border-color: var(--pink); color: var(--pink); background: transparent; box-shadow: none; }
+  .btn svg { width: 18px; height: 18px; }
+  .btn.full { width: 100%; justify-content: center; }
+  .btn.wa { background: #25D366; box-shadow: 0 8px 22px rgba(37,211,102,.3); }
+  .btn.wa:hover { background: #20bd5a; box-shadow: 0 14px 30px rgba(37,211,102,.4); }
+
+  .menu-toggle { display: none; background: none; border: none; cursor: pointer; color: var(--brown); padding: 6px; }
+  .menu-toggle svg { width: 26px; height: 26px; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; padding: 70px 0 90px; overflow: hidden; }
+  .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; filter: blur(8px); opacity: .5; z-index: 0; }
+  .hero::before { width: 380px; height: 380px; background: radial-gradient(circle, var(--pink-tint), transparent 70%); top: -80px; right: -120px; }
+  .hero::after { width: 300px; height: 300px; background: radial-gradient(circle, #FBEFD8, transparent 70%); bottom: -60px; left: -100px; }
+  .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
+  .hero-copy .eyebrow { display: inline-block; margin-bottom: 22px; }
+  .hero h1 { font-size: clamp(48px, 6.4vw, 86px); line-height: 0.98; letter-spacing: -0.01em; margin-bottom: 22px; }
+  .hero h1 em { font-style: italic; color: var(--pink); }
+  .hero .lede { font-size: 18.5px; color: var(--brown-soft); max-width: 30em; margin-bottom: 34px; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 38px; }
+  .hero-tags span { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 500; color: var(--brown-soft); }
+  .hero-tags span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--pink-soft); transform: rotate(45deg); }
+  .hero-logo {
+    position: relative; justify-self: center; width: 100%; max-width: 460px;
+    aspect-ratio: 1 / 1; border-radius: 32px;
+    background: radial-gradient(circle at 50% 42%, #ffffff, #fff 55%, var(--cream) 100%);
+    box-shadow: var(--shadow-lg); display: flex; align-items: center; justify-content: center;
+    padding: 26px; border: 1px solid rgba(255,255,255,0.7);
+  }
+  .hero-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+  /* ---------- section shell ---------- */
+  section { position: relative; }
+  .section-head { text-align: center; max-width: 640px; margin: 0 auto 56px; }
+  .section-head .eyebrow { display: inline-block; margin-bottom: 16px; }
+  .section-head h2 { font-size: clamp(34px, 4.6vw, 52px); margin-bottom: 18px; }
+  .section-head p { color: var(--brown-soft); font-size: 17.5px; }
+
+  /* ---------- story ---------- */
+  .story { padding: 96px 0; background: var(--cream-deep); }
+  .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+  .step { background: var(--white); border-radius: 22px; padding: 34px 28px 30px; box-shadow: var(--shadow-sm); transition: transform .3s ease, box-shadow .3s ease; }
+  .step:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); }
+  .step .num { font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--pink); width: 46px; height: 46px; border-radius: 50%; background: var(--pink-tint); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+  .step h3 { font-size: 22px; margin-bottom: 10px; }
+  .step p { font-size: 15px; color: var(--brown-soft); }
+
+  /* ---------- menu ---------- */
+  .menu { padding: 100px 0; }
+  .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .card {
+    background: var(--white); border-radius: 26px; overflow: hidden;
+    box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
+    border: 1px solid rgba(90,64,51,0.05);
+  }
+  .card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+  .card.featured { border: 1.5px solid var(--pink-soft); box-shadow: var(--shadow-md); }
+  .card-photo { position: relative; height: 280px; overflow: hidden; background: var(--cream-deep); }
+  .prod-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .35s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+  .card:hover .prod-img { transform: scale(1.04); }
+  .prod-img.swapping { opacity: 0; }
+  .prod-ph {
+    position: absolute; inset: 0; display: none;
+    align-items: center; justify-content: center; text-align: center;
+    background: repeating-linear-gradient(45deg, #FBF2DC, #FBF2DC 12px, #F6EBD2 12px, #F6EBD2 24px);
+    color: var(--brown-soft); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; padding: 20px;
+  }
+  .prod-ph.show { display: flex; }
+  .card .tag-signature {
+    position: absolute; top: 16px; left: 16px; z-index: 3;
+    background: var(--pink); color: #fff; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase; padding: 7px 14px; border-radius: 999px;
+    box-shadow: 0 8px 18px rgba(228,93,115,0.34);
+  }
+  .card-body { padding: 26px 26px 28px; display: flex; flex-direction: column; flex: 1; }
+  .card-body h3 { font-size: 27px; margin-bottom: 8px; }
+  .card-body .desc { font-size: 14.5px; color: var(--brown-soft); margin-bottom: 20px; }
+  .opt { margin-bottom: 16px; }
+  .opt-label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--brown-soft); margin-bottom: 9px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 13px; font-weight: 600; padding: 8px 15px; border-radius: 999px;
+    background: var(--cream); color: var(--brown-soft); border: 1.5px solid rgba(90,64,51,0.12);
+    cursor: pointer; transition: all .2s ease; font-family: var(--sans);
+  }
+  .chip:hover { border-color: var(--pink-soft); color: var(--pink); }
+  .chip.active { background: var(--pink); color: #fff; border-color: var(--pink); box-shadow: 0 6px 14px rgba(228,93,115,0.28); }
+  .qty-add { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 8px; }
+  .stepper { display: flex; align-items: center; border: 1.5px solid rgba(90,64,51,0.14); border-radius: 999px; overflow: hidden; flex: none; }
+  .stepper button { width: 38px; height: 44px; background: none; border: none; cursor: pointer; font-size: 20px; color: var(--brown); transition: background .2s ease; line-height: 1; }
+  .stepper button:hover { background: var(--pink-tint); color: var(--pink); }
+  .stepper .qval { width: 32px; text-align: center; font-weight: 700; font-size: 15px; color: var(--brown); }
+  .add-btn { flex: 1; justify-content: center; padding: 12px 16px; }
+  .add-btn.added { background: #25D366; box-shadow: 0 8px 22px rgba(37,211,102,.3); }
+
+  /* ---------- locations / map ---------- */
+  .locations { padding: 100px 0; background: var(--cream-deep); }
+  .loc-grid { display: grid; grid-template-columns: 1fr 360px; gap: 34px; align-items: stretch; }
+  #lebanon-map { height: 520px; border-radius: 26px; box-shadow: var(--shadow-md); z-index: 1; background: #e8e2d6; }
+  .leaflet-container { font-family: var(--sans); }
+  .map-pin {
+    width: 26px; height: 26px; background: var(--pink);
+    border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+    border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  .map-pin::after { content: ""; position: absolute; top: 7px; left: 7px; width: 6px; height: 6px; background: #fff; border-radius: 50%; }
+  .loc-list { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: 520px; padding-right: 4px; }
+  .loc-item {
+    background: var(--white); border-radius: 18px; padding: 20px 22px; cursor: pointer;
+    box-shadow: var(--shadow-sm); border: 1.5px solid transparent;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .loc-item:hover { transform: translateX(4px); box-shadow: var(--shadow-md); border-color: var(--pink-soft); }
+  .loc-item .loc-area { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--pink); margin-bottom: 5px; }
+  .loc-item h4 { font-family: var(--serif); font-size: 21px; margin-bottom: 4px; color: var(--brown); }
+  .loc-item p { font-size: 14px; color: var(--brown-soft); margin-bottom: 10px; }
+  .loc-item .loc-dir { font-size: 13.5px; font-weight: 600; color: var(--pink); display: inline-flex; align-items: center; gap: 6px; }
+  .loc-item .loc-dir svg { width: 14px; height: 14px; }
+
+  /* ---------- find us / contact ---------- */
+  .find { padding: 96px 0; }
+  .find-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+  .find-card { background: var(--white); border-radius: 26px; padding: 44px 40px; box-shadow: var(--shadow-sm); }
+  .find-card h2 { font-size: clamp(28px, 3.6vw, 40px); margin-bottom: 14px; }
+  .find-card > p { color: var(--brown-soft); font-size: 17px; margin-bottom: 26px; }
+  .contact-list { display: flex; flex-direction: column; }
+  .contact-row { display: flex; align-items: center; gap: 18px; padding: 16px 0; border-top: 1px solid rgba(90,64,51,0.08); }
+  .contact-row:last-child { border-bottom: 1px solid rgba(90,64,51,0.08); }
+  .contact-row .ic { width: 46px; height: 46px; flex: none; border-radius: 14px; background: var(--pink-tint); color: var(--pink); display: flex; align-items: center; justify-content: center; }
+  .contact-row .ic svg { width: 22px; height: 22px; }
+  .contact-row .meta b { display: block; font-family: var(--serif); font-size: 18px; color: var(--brown); }
+  .contact-row .meta span { font-size: 14.5px; color: var(--brown-soft); }
+  .contact-row a.meta:hover b { color: var(--pink); }
+  .find-visual { position: relative; border-radius: 26px; overflow: hidden; box-shadow: var(--shadow-md); }
+  .find-visual img { width: 100%; height: 100%; min-height: 440px; object-fit: cover; display: block; }
+  .find-visual .caption { position: absolute; left: 24px; bottom: 24px; right: 24px; z-index: 3; background: rgba(252,246,237,0.92); backdrop-filter: blur(6px); border-radius: 16px; padding: 18px 22px; }
+  .find-visual .caption b { font-family: var(--serif); font-size: 19px; color: var(--brown); }
+  .find-visual .caption span { display: block; font-size: 14px; color: var(--brown-soft); margin-top: 2px; }
+
+  /* ---------- footer ---------- */
+  footer { background: var(--brown); color: #EFE3D8; padding: 64px 0 32px; }
+  .footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; flex-wrap: wrap; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .footer-brand { font-family: var(--serif); font-size: 30px; color: #fff; margin-bottom: 10px; }
+  .footer-brand span { color: var(--pink-soft); font-style: italic; }
+  .footer-top p { color: #C9B6A8; font-size: 15px; max-width: 30em; }
+  .footer-links { display: flex; gap: 44px; flex-wrap: wrap; }
+  .footer-col h4 { font-family: var(--sans); font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--pink-soft); margin-bottom: 16px; }
+  .footer-col a { display: block; color: #E4D5C9; font-size: 15px; margin-bottom: 11px; transition: color .2s ease; cursor: pointer; }
+  .footer-col a:hover { color: #fff; }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 26px; font-size: 13.5px; color: #B7A294; }
+  .footer-bottom a { color: var(--pink-soft); }
+
+  /* ---------- whatsapp FAB ---------- */
+  .fab { position: fixed; right: 24px; bottom: 24px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; background: #25D366; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(37, 211, 102, 0.42); transition: transform .3s cubic-bezier(.2,.8,.2,1); animation: fab-pulse 2.6s ease-in-out infinite; }
+  .fab:hover { transform: scale(1.08); }
+  .fab svg { width: 32px; height: 32px; color: #fff; }
+  @keyframes fab-pulse { 0%,100% { box-shadow: 0 12px 30px rgba(37,211,102,.42), 0 0 0 0 rgba(37,211,102,.34); } 50% { box-shadow: 0 12px 30px rgba(37,211,102,.42), 0 0 0 14px rgba(37,211,102,0); } }
+
+  /* ---------- cart drawer ---------- */
+  .scrim { position: fixed; inset: 0; background: rgba(50,34,27,0.42); backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity .3s ease; z-index: 90; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .cart {
+    position: fixed; top: 0; right: 0; height: 100%; width: 420px; max-width: 92vw; z-index: 95;
+    background: var(--cream); box-shadow: -20px 0 50px rgba(90,64,51,0.2);
+    transform: translateX(100%); transition: transform .38s cubic-bezier(.2,.8,.2,1);
+    display: flex; flex-direction: column;
+  }
+  .cart.open { transform: translateX(0); }
+  .cart-head { display: flex; align-items: center; justify-content: space-between; padding: 26px 26px 18px; border-bottom: 1px solid rgba(90,64,51,0.1); }
+  .cart-head h3 { font-size: 26px; }
+  .cart-head .close { background: none; border: none; cursor: pointer; color: var(--brown-soft); padding: 6px; }
+  .cart-head .close svg { width: 26px; height: 26px; }
+  .cart-items { flex: 1; overflow-y: auto; padding: 18px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .cart-empty { text-align: center; color: var(--brown-soft); margin: auto 0; padding: 40px 10px; }
+  .cart-empty .big { font-family: var(--serif); font-size: 22px; color: var(--brown); margin-bottom: 8px; }
+  .ci { display: flex; gap: 14px; background: var(--white); border-radius: 16px; padding: 14px; box-shadow: var(--shadow-sm); }
+  .ci img, .ci .ci-ph { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; }
+  .ci .ci-ph { background: repeating-linear-gradient(45deg, #FBF2DC, #FBF2DC 8px, #F6EBD2 8px, #F6EBD2 16px); }
+  .ci-info { flex: 1; min-width: 0; }
+  .ci-info b { font-family: var(--serif); font-size: 17px; color: var(--brown); display: block; }
+  .ci-info span { font-size: 13px; color: var(--brown-soft); }
+  .ci-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .ci-qty { display: flex; align-items: center; gap: 4px; }
+  .ci-qty button { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid rgba(90,64,51,0.16); background: var(--cream); cursor: pointer; font-size: 15px; color: var(--brown); display: flex; align-items: center; justify-content: center; }
+  .ci-qty button:hover { border-color: var(--pink); color: var(--pink); }
+  .ci-qty .n { min-width: 22px; text-align: center; font-weight: 700; font-size: 14px; }
+  .ci-remove { background: none; border: none; cursor: pointer; color: var(--brown-soft); font-size: 12.5px; font-weight: 600; text-decoration: underline; }
+  .ci-remove:hover { color: var(--pink); }
+  .cart-foot { padding: 20px 26px 26px; border-top: 1px solid rgba(90,64,51,0.1); }
+  .cart-foot .note { font-size: 13px; color: var(--brown-soft); text-align: center; margin-top: 12px; }
+
+  /* ---------- mobile drawer ---------- */
+  .drawer { position: fixed; inset: 0; z-index: 92; background: rgba(252,246,237,0.98); backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  .drawer.open { opacity: 1; pointer-events: auto; }
+  .drawer a { font-family: var(--serif); font-size: 30px; color: var(--brown); cursor: pointer; }
+  .drawer a:hover { color: var(--pink); }
+  .drawer .close { position: absolute; top: 26px; right: 26px; background: none; border: none; cursor: pointer; color: var(--brown); }
+  .drawer .close svg { width: 30px; height: 30px; }
+
+  /* ---------- reveal ---------- */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 940px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; text-align: center; }
+    .hero-copy .eyebrow, .hero-cta, .hero-tags { justify-content: center; }
+    .hero-logo { order: -1; max-width: 360px; }
+    .timeline { grid-template-columns: repeat(2, 1fr); }
+    .menu-grid { grid-template-columns: 1fr 1fr; }
+    .loc-grid { grid-template-columns: 1fr; }
+    .loc-list { flex-direction: row; max-height: none; overflow-x: auto; }
+    .loc-item { min-width: 240px; }
+    .find-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .nav-links { display: none; }
+    .menu-toggle { display: block; }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 0 20px; }
+    .timeline { grid-template-columns: 1fr; }
+    .menu-grid { grid-template-columns: 1fr; }
+    .hero { padding: 44px 0 70px; }
+    .story, .menu, .locations, .find { padding: 72px 0; }
+    .find-card { padding: 32px 26px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top">Mommy's <span>Spoon</span></a>
+    <div class="nav-right">
+      <nav class="nav-links">
+        <a href="#story">Our Story</a>
+        <a href="#menu">Menu</a>
+        <a href="#locations">Locations</a>
+        <a href="https://instagram.com/mommys_spoon" target="_blank" rel="noopener">Instagram</a>
+      </nav>
+      <button class="cart-btn" id="cartBtn" aria-label="Open cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="menu-toggle" aria-label="Open menu" id="menuToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- mobile drawer -->
+<div class="drawer" id="drawer">
+  <button class="close" id="drawerClose" aria-label="Close menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+  <a href="#story">Our Story</a>
+  <a href="#menu">Menu</a>
+  <a href="#locations">Locations</a>
+  <a href="https://instagram.com/mommys_spoon" target="_blank" rel="noopener">Instagram</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy reveal">
+      <span class="eyebrow">Homemade desserts · Lebanon</span>
+      <h1>Made With <em>Love</em>,<br>spooned with care.</h1>
+      <p class="lede">Small-batch jello, silky custard and our signature Velvet Duo – crafted from family recipes and made fresh to order, just for you.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Order the Menu
+        </a>
+        <a class="btn ghost js-order" href="#">Chat on WhatsApp</a>
+      </div>
+      <div class="hero-tags">
+        <span>Made fresh to order</span>
+        <span>Family recipes</span>
+        <span>Light &amp; Normal options</span>
+      </div>
+    </div>
+    <div class="hero-logo reveal">
+      <img src="assets/logo.jpeg" alt="Mommy's Spoon logo" />
+    </div>
+  </div>
+</section>
+
+<!-- ===== STORY ===== -->
+<section class="story" id="story">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Our Progression</span>
+      <h2>From a home kitchen to a little dream</h2>
+      <p>Mommy's Spoon began the way the best things do – at home, with family recipes and a lot of love. Here's how the spoon keeps growing.</p>
+    </div>
+    <div class="timeline">
+      <div class="step reveal"><div class="num">01</div><h3>The Home Kitchen</h3><p>It started in our own kitchen – treasured family recipes, made by hand for the people we love most.</p></div>
+      <div class="step reveal"><div class="num">02</div><h3>Word of Mouth</h3><p>Friends asked for more, then their friends did too. Warm feedback turned a passion into a little boutique.</p></div>
+      <div class="step reveal"><div class="num">03</div><h3>A New Identity</h3><p>We dressed the love up – a softer look, a signed spoon, and packaging as thoughtful as the dessert inside.</p></div>
+      <div class="step reveal"><div class="num">04</div><h3>The Dream</h3><p>Next, a cozy dessert lounge in Lebanon – a place to gather over a spoonful of something made with love.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MENU ===== -->
+<section class="menu" id="menu">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">The Menu</span>
+      <h2>Spoonfuls worth saving room for</h2>
+      <p>Pick your flavour &amp; sweetness, choose a quantity, then add to your cart. Checkout sends your order straight to us on WhatsApp.</p>
+    </div>
+    <div class="menu-grid">
+
+      <!-- JELLO -->
+      <article class="card reveal" data-product="Jello">
+        <div class="card-photo">
+          <img class="prod-img" src="assets/jello-strawberry.jpeg" alt="Strawberry jello" />
+          <div class="prod-ph"></div>
+        </div>
+        <div class="card-body">
+          <h3>Jello</h3>
+          <p class="desc">Wobbly, jewel-bright and refreshing – set by hand in our signature strawberry.</p>
+          <div class="opt" data-opt="flavor">
+            <span class="opt-label">Flavour</span>
+            <div class="chips">
+              <button class="chip active" data-val="Strawberry" data-img="assets/jello-strawberry.jpeg">Strawberry</button>
+            </div>
+          </div>
+          <div class="opt" data-opt="sweetness">
+            <span class="opt-label">Sweetness</span>
+            <div class="chips">
+              <button class="chip active" data-val="Light">Light</button>
+              <button class="chip" data-val="Normal">Normal</button>
+            </div>
+          </div>
+          <div class="qty-add">
+            <div class="stepper">
+              <button class="dec" aria-label="Decrease">−</button>
+              <span class="qval">1</span>
+              <button class="inc" aria-label="Increase">+</button>
+            </div>
+            <button class="btn add-btn">Add to cart</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- VELVET DUO (featured) -->
+      <article class="card featured reveal" data-product="Velvet Duo">
+        <div class="card-photo">
+          <span class="tag-signature">Signature</span>
+          <img class="prod-img" src="assets/velvet-duo.jpeg" alt="Velvet Duo – custard and strawberry jello" />
+          <div class="prod-ph"></div>
+        </div>
+        <div class="card-body">
+          <h3>Velvet Duo</h3>
+          <p class="desc">Our signature pairing – silky custard layered with trembling strawberry jello in one irresistible spoon.</p>
+          <div class="opt" data-opt="flavor">
+            <span class="opt-label">Flavour</span>
+            <div class="chips">
+              <button class="chip active" data-val="Custard + Strawberry Jello" data-img="assets/velvet-duo.jpeg">Custard + Strawberry</button>
+            </div>
+          </div>
+          <div class="opt" data-opt="sweetness">
+            <span class="opt-label">Sweetness</span>
+            <div class="chips">
+              <button class="chip active" data-val="Light">Light</button>
+              <button class="chip" data-val="Normal">Normal</button>
+            </div>
+          </div>
+          <div class="qty-add">
+            <div class="stepper">
+              <button class="dec" aria-label="Decrease">−</button>
+              <span class="qval">1</span>
+              <button class="inc" aria-label="Increase">+</button>
+            </div>
+            <button class="btn add-btn">Add to cart</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- CUSTARD -->
+      <article class="card reveal" data-product="Custard">
+        <div class="card-photo">
+          <img class="prod-img" src="assets/custard-vanilla-chocolate.jpeg" alt="Vanilla and chocolate custard" />
+          <div class="prod-ph"></div>
+        </div>
+        <div class="card-body">
+          <h3>Custard</h3>
+          <p class="desc">Silky, slow-cooked and spoon-smooth. Choose vanilla, rich chocolate, or the best of both.</p>
+          <div class="opt" data-opt="flavor">
+            <span class="opt-label">Flavour</span>
+            <div class="chips">
+              <button class="chip active" data-val="Vanilla / Chocolate" data-img="assets/custard-vanilla-chocolate.jpeg">Vanilla / Chocolate</button>
+              <button class="chip" data-val="Chocolate" data-img="assets/custard-chocolate.jpeg">Chocolate</button>
+            </div>
+          </div>
+          <div class="opt" data-opt="sweetness">
+            <span class="opt-label">Sweetness</span>
+            <div class="chips">
+              <button class="chip active" data-val="Light">Light</button>
+              <button class="chip" data-val="Normal">Normal</button>
+            </div>
+          </div>
+          <div class="qty-add">
+            <div class="stepper">
+              <button class="dec" aria-label="Decrease">−</button>
+              <span class="qval">1</span>
+              <button class="inc" aria-label="Increase">+</button>
+            </div>
+            <button class="btn add-btn">Add to cart</button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== LOCATIONS ===== -->
+<section class="locations" id="locations">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Where to Find Us</span>
+      <h2>Pinned across Lebanon</h2>
+      <p>Tap a pin or a card to see where we deliver and where you can pick up your spoonful. New spots are added as we grow.</p>
+    </div>
+    <div class="loc-grid reveal">
+      <div id="lebanon-map"></div>
+      <div class="loc-list" id="locList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FIND US / CONTACT ===== -->
+<section class="find" id="find-us">
+  <div class="wrap">
+    <div class="find-grid">
+      <div class="find-card reveal">
+        <span class="eyebrow" style="display:inline-block;margin-bottom:14px">Order &amp; Follow</span>
+        <h2>Let's get a spoon to you</h2>
+        <p>Message us to place an order, ask about the week's batch, or arrange delivery and pickup.</p>
+        <div class="contact-list">
+          <a class="contact-row js-order" href="#" style="text-decoration:none">
+            <span class="ic">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.738-.981z"/></svg>
+            </span>
+            <span class="meta"><b>Order on WhatsApp</b><span>+961 81 430 401 – tap to chat</span></span>
+          </a>
+          <a class="contact-row" href="https://instagram.com/mommys_spoon" target="_blank" rel="noopener" style="text-decoration:none">
+            <span class="ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="meta"><b>@mommys_spoon</b><span>Follow for the latest batches</span></span>
+          </a>
+          <div class="contact-row">
+            <span class="ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <span class="meta"><b>Made to order</b><span>Order a day ahead so it arrives fresh</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="find-visual reveal">
+        <img src="assets/velvet-duo.jpeg" alt="Mommy's Spoon Velvet Duo" />
+        <div class="caption"><b>Made fresh in our home kitchen</b><span>Boutique batches, signed with love.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">Mommy's <span>Spoon</span></div>
+        <p>Premium homemade desserts, made with love in Lebanon. Jello, custard &amp; our signature Velvet Duo – spooned fresh, just for you.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <a href="#story">Our Story</a>
+          <a href="#menu">Menu</a>
+          <a href="#locations">Locations</a>
+        </div>
+        <div class="footer-col">
+          <h4>Order &amp; Follow</h4>
+          <a class="js-order">WhatsApp</a>
+          <a href="https://instagram.com/mommys_spoon" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span id="year"></span> Mommy's Spoon. All rights reserved. Made with love ♥</span>
+      <span>Follow us <a href="https://instagram.com/mommys_spoon" target="_blank" rel="noopener">@mommys_spoon</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== WHATSAPP FAB ===== -->
+<a class="fab js-order" href="#" aria-label="Order on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.738-.981z"/></svg>
+</a>
+
+<!-- ===== CART DRAWER ===== -->
+<div class="scrim" id="scrim"></div>
+<aside class="cart" id="cart" aria-label="Your order">
+  <div class="cart-head">
+    <h3>Your Order</h3>
+    <button class="close" id="cartClose" aria-label="Close cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <button class="btn wa full" id="checkout">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.738-.981z"/></svg>
+      Send order on WhatsApp
+    </button>
+    <p class="note">We'll confirm your order, total &amp; delivery in chat.</p>
+  </div>
+</aside>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+  /* =================================================================
+     CONFIG – edit these
+  ================================================================= */
+  const WHATSAPP_NUMBER = "96181430401"; // +961 81 430 401
+
+  /* -----------------------------------------------------------------
+     ORDER TRACKING – log every order to a Google Sheet
+     (see original file comments for setup instructions)
+     Leave as "" to turn tracking off – orders still go via WhatsApp.
+  ----------------------------------------------------------------- */
+  const ORDERS_ENDPOINT = ""; // paste your Google Apps Script Web app URL here
+
+  /* -----------------------------------------------------------------
+     LOCATIONS – pickup & delivery spots on the map and list.
+  ----------------------------------------------------------------- */
+  const LOCATIONS = [
+    {
+      name: "Tannourine",
+      area: "North Lebanon · Batroun",
+      note: "Our home base – pickup & delivery in Tannourine and nearby towns.",
+      mapsUrl: "https://maps.app.goo.gl/fH8wgc87bc1Apx3S9?g_st=iwb",
+      coords: [34.2056, 35.9056]
+    },
+    {
+      name: "Kangaroo Supermarket",
+      area: "Bcharreh",
+      note: "Find Mommy's Spoon on the shelves here.",
+      mapsUrl: "https://maps.app.goo.gl/fkuedT7i25ZPTN8Y7?g_st=iwb",
+      coords: [34.2511, 36.0100]
+    },
+    {
+      name: "Yazbeck Market",
+      area: "Tannourine",
+      note: "Pick up a spoonful in-store.",
+      mapsUrl: "https://maps.app.goo.gl/PRH4YNkK1pxxt1QVA?g_st=iwb",
+      coords: [34.2075, 35.9075]
+    },
+    {
+      name: "Yammi Sajj – Wata Houb",
+      area: "Tannourine",
+      note: "Available here in Wata Houb.",
+      mapsUrl: "https://maps.app.goo.gl/azXpsQboyGguW3ZK9?g_st=iwb",
+      coords: [34.2030, 35.9035]
+    },
+    {
+      name: "Jeddayel Market",
+      area: "Jeddayel · Jbeil",
+      note: "Find Mommy's Spoon on the shelves here.",
+      mapsUrl: "https://maps.app.goo.gl/azXpsQboyGguW3ZK9?g_st=iwb",
+      coords: [34.1490, 35.7250]
+    }
+  ];
+
+  /* =================================================================
+     WHATSAPP LINKS
+  ================================================================= */
+  function waLink(text) {
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  }
+  document.querySelectorAll(".js-order").forEach(el => {
+    el.setAttribute("href", waLink("Hi Mommy's Spoon! I'd love to place an order ♥"));
+    el.setAttribute("target", "_blank");
+    el.setAttribute("rel", "noopener");
+  });
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  /* =================================================================
+     HEADER + NAV
+  ================================================================= */
+  const header = document.getElementById("top");
+  const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 12);
+  window.addEventListener("scroll", onScroll); onScroll();
+
+  const drawer = document.getElementById("drawer");
+  document.getElementById("menuToggle").addEventListener("click", () => drawer.classList.add("open"));
+  document.getElementById("drawerClose").addEventListener("click", () => drawer.classList.remove("open"));
+  drawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => drawer.classList.remove("open")));
+
+  /* =================================================================
+     MENU – flavour switching + quantity
+  ================================================================= */
+  document.querySelectorAll(".card").forEach(card => {
+    const img = card.querySelector(".prod-img");
+    const ph = card.querySelector(".prod-ph");
+
+    card.querySelectorAll(".opt").forEach(opt => {
+      opt.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          opt.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          if (opt.dataset.opt === "flavor") {
+            const src = chip.dataset.img;
+            if (src) {
+              img.classList.add("swapping");
+              setTimeout(() => {
+                img.src = src;
+                img.onload = () => img.classList.remove("swapping");
+                ph.classList.remove("show");
+              }, 180);
+            } else {
+              ph.textContent = (chip.dataset.ph || "Photo coming soon").replace(/\\n/g, " · ");
+              ph.classList.add("show");
+            }
+          }
+        });
+      });
+    });
+
+    const qv = card.querySelector(".qval");
+    card.querySelector(".inc").addEventListener("click", () => qv.textContent = (+qv.textContent + 1));
+    card.querySelector(".dec").addEventListener("click", () => qv.textContent = Math.max(1, +qv.textContent - 1));
+
+    const addBtn = card.querySelector(".add-btn");
+    addBtn.addEventListener("click", () => {
+      const product = card.dataset.product;
+      const flavor = card.querySelector('.opt[data-opt="flavor"] .chip.active').dataset.val;
+      const sweetness = card.querySelector('.opt[data-opt="sweetness"] .chip.active').dataset.val;
+      const qty = +qv.textContent;
+      const activeImg = card.querySelector('.opt[data-opt="flavor"] .chip.active').dataset.img || "";
+      addToCart({ product, flavor, sweetness, qty, img: activeImg });
+      qv.textContent = "1";
+      addBtn.textContent = "Added ✓";
+      addBtn.classList.add("added");
+      setTimeout(() => { addBtn.textContent = "Add to cart"; addBtn.classList.remove("added"); }, 1400);
+    });
+  });
+
+  /* =================================================================
+     CART
+  ================================================================= */
+  const CART_KEY = "mommys_spoon_cart_v1";
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { cart = []; }
+
+  const cartEl = document.getElementById("cart");
+  const scrim = document.getElementById("scrim");
+  const cartItemsEl = document.getElementById("cartItems");
+  const cartCount = document.getElementById("cartCount");
+
+  function saveCart() { localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+  function keyOf(i) { return `${i.product}|${i.flavor}|${i.sweetness}`; }
+
+  function addToCart(item) {
+    const found = cart.find(i => keyOf(i) === keyOf(item));
+    if (found) found.qty += item.qty; else cart.push(item);
+    saveCart(); renderCart(); openCart();
+  }
+  function changeQty(idx, delta) {
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    saveCart(); renderCart();
+  }
+  function removeItem(idx) { cart.splice(idx, 1); saveCart(); renderCart(); }
+
+  function renderCart() {
+    const total = cart.reduce((s, i) => s + i.qty, 0);
+    cartCount.textContent = total;
+    cartCount.classList.toggle("show", total > 0);
+
+    if (!cart.length) {
+      cartItemsEl.innerHTML = `<div class="cart-empty"><div class="big">Your spoon is empty</div><p>Add a dessert from the menu to get started.</p></div>`;
+      document.getElementById("checkout").disabled = true;
+      document.getElementById("checkout").style.opacity = .5;
+      return;
+    }
+    document.getElementById("checkout").disabled = false;
+    document.getElementById("checkout").style.opacity = 1;
+
+    cartItemsEl.innerHTML = cart.map((i, idx) => `
+      <div class="ci">
+        ${i.img ? `<img src="${i.img}" alt="">` : `<div class="ci-ph"></div>`}
+        <div class="ci-info">
+          <b>${i.product}</b>
+          <span>${i.flavor} · ${i.sweetness}</span>
+          <div class="ci-foot">
+            <div class="ci-qty">
+              <button data-act="dec" data-i="${idx}">−</button>
+              <span class="n">${i.qty}</span>
+              <button data-act="inc" data-i="${idx}">+</button>
+            </div>
+            <button class="ci-remove" data-act="rm" data-i="${idx}">Remove</button>
+          </div>
+        </div>
+      </div>`).join("");
+
+    cartItemsEl.querySelectorAll("button[data-act]").forEach(b => {
+      const idx = +b.dataset.i;
+      b.addEventListener("click", () => {
+        if (b.dataset.act === "inc") changeQty(idx, 1);
+        else if (b.dataset.act === "dec") changeQty(idx, -1);
+        else removeItem(idx);
+      });
+    });
+  }
+
+  function openCart() { cartEl.classList.add("open"); scrim.classList.add("open"); }
+  function closeCart() { cartEl.classList.remove("open"); scrim.classList.remove("open"); }
+  document.getElementById("cartBtn").addEventListener("click", openCart);
+  document.getElementById("cartClose").addEventListener("click", closeCart);
+  scrim.addEventListener("click", closeCart);
+
+  document.getElementById("checkout").addEventListener("click", () => {
+    if (!cart.length) return;
+
+    if (ORDERS_ENDPOINT) {
+      const items = cart.map(i => `${i.qty}x ${i.product} - ${i.flavor} (${i.sweetness})`).join("; ");
+      const total = cart.reduce((s, i) => s + i.qty, 0);
+      fetch(ORDERS_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ items, total, ts: new Date().toISOString() })
+      }).catch(() => {});
+    }
+
+    let msg = "Hi Mommy's Spoon! ♥ I'd like to order:\n\n";
+    cart.forEach(i => { msg += `• ${i.qty}× ${i.product} – ${i.flavor} (${i.sweetness})\n`; });
+    msg += "\nName:\nDelivery address / area:\nPreferred date:\n\nThank you!";
+    window.open(waLink(msg), "_blank", "noopener");
+  });
+
+  renderCart();
+
+  /* =================================================================
+     LOCATIONS MAP (Leaflet)
+  ================================================================= */
+  let map, markers = [];
+  function initMap() {
+    if (typeof L === "undefined") return;
+    map = L.map("lebanon-map", { scrollWheelZoom: false, zoomControl: true }).setView([33.95, 35.62], 9);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; OpenStreetMap &copy; CARTO', subdomains: "abcd", maxZoom: 19
+    }).addTo(map);
+
+    const pinIcon = L.divIcon({ className: "", html: '<div class="map-pin"></div>', iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -24] });
+
+    const listEl = document.getElementById("locList");
+    LOCATIONS.forEach((loc) => {
+      let m = null;
+      if (loc.coords && loc.coords.length === 2) {
+        m = L.marker(loc.coords, { icon: pinIcon }).addTo(map)
+          .bindPopup(`<b style="font-family:Playfair Display,serif;font-size:16px">${loc.name}</b><br><span style="color:#8A7263">${loc.note}</span>`);
+        markers.push(m);
+      }
+
+      const dir = loc.mapsUrl
+        ? loc.mapsUrl
+        : (loc.coords ? `https://www.google.com/maps/search/?api=1&query=${loc.coords[0]},${loc.coords[1]}` : "#");
+
+      const card = document.createElement("div");
+      card.className = "loc-item";
+      card.innerHTML = `
+        <div class="loc-area">${loc.area}</div>
+        <h4>${loc.name}</h4>
+        <p>${loc.note}</p>
+        <a class="loc-dir" href="${dir}" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Get directions
+        </a>`;
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".loc-dir")) return;
+        if (m) { map.flyTo(loc.coords, 14, { duration: .8 }); m.openPopup(); }
+        else { window.open(dir, "_blank", "noopener"); }
+      });
+      listEl.appendChild(card);
+    });
+
+    if (markers.length === 1) {
+      map.setView(markers[0].getLatLng(), 12);
+    } else if (markers.length > 1) {
+      const group = L.featureGroup(markers);
+      map.fitBounds(group.getBounds().pad(0.4));
+    } else {
+      map.setView([33.85, 35.75], 8);
+    }
+  }
+  initMap();
+
+  /* =================================================================
+     REVEAL ON SCROLL
+  ================================================================= */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+        if (e.target.querySelector("#lebanon-map") && map) setTimeout(() => map.invalidateSize(), 400);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+</script>
+</body>
+</html>
