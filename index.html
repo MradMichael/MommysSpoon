@@ -6,6 +6,16 @@
 <title>Mommy's Spoon - Made With Love</title>
 <link rel="icon" type="image/jpeg" href="assets/logo.jpeg" />
 <link rel="apple-touch-icon" href="assets/logo.jpeg" />
+<meta name="description" content="Mommy's Spoon - Premium homemade jello, custard and our signature Velvet Duo. Made with love in Lebanon, fresh to order." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Mommy's Spoon - Made With Love" />
+<meta property="og:description" content="Small-batch jello, silky custard and our signature Velvet Duo - crafted from family recipes and made fresh to order in Lebanon." />
+<meta property="og:image" content="https://mradmichael.github.io/MommysSpoon/assets/velvet-duo.jpeg" />
+<meta property="og:url" content="https://mradmichael.github.io/MommysSpoon/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Mommy's Spoon - Made With Love" />
+<meta name="twitter:description" content="Small-batch jello, silky custard and our signature Velvet Duo - made fresh to order in Lebanon." />
+<meta name="twitter:image" content="https://mradmichael.github.io/MommysSpoon/assets/velvet-duo.jpeg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -117,6 +127,25 @@
 
   .menu-toggle { display: none; background: none; border: none; cursor: pointer; color: var(--brown); padding: 6px; }
   .menu-toggle svg { width: 26px; height: 26px; }
+  .lang-btn { background: none; border: 1.5px solid rgba(90,64,51,0.18); border-radius: 999px; padding: 6px 14px; font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--brown); cursor: pointer; letter-spacing: 0.06em; transition: all .2s ease; }
+  .lang-btn:hover { border-color: var(--pink); color: var(--pink); }
+
+  /* ---------- form validation ---------- */
+  .form-group input.error, .form-group textarea.error { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(228,93,115,0.12); }
+  .form-error { font-size: 12px; color: var(--pink); margin-top: 5px; display: none; }
+  .form-error.show { display: block; }
+
+  /* ---------- RTL (Arabic) ---------- */
+  [dir="rtl"] body { font-family: "Plus Jakarta Sans", "Segoe UI", Tahoma, Arial, sans-serif; }
+  [dir="rtl"] .hero-grid { direction: rtl; }
+  [dir="rtl"] .hero-copy .eyebrow, [dir="rtl"] .hero-cta, [dir="rtl"] .hero-tags { justify-content: flex-start; }
+  [dir="rtl"] .nav { flex-direction: row-reverse; }
+  [dir="rtl"] .nav-links { flex-direction: row-reverse; }
+  [dir="rtl"] .nav-right { flex-direction: row-reverse; }
+  [dir="rtl"] .footer-top { flex-direction: row-reverse; }
+  [dir="rtl"] .contact-us-grid { direction: rtl; }
+  [dir="rtl"] .find-grid { direction: rtl; }
+  [dir="rtl"] .loc-item:hover { transform: translateX(-4px); }
 
   /* ---------- hero ---------- */
   .hero { position: relative; padding: 70px 0 90px; overflow: hidden; }
@@ -377,12 +406,13 @@
     <a class="brand" href="#top">Mommy's <span>Spoon</span></a>
     <div class="nav-right">
       <nav class="nav-links">
-        <a href="#story">Our Story</a>
-        <a href="#menu">Menu</a>
-        <a href="#locations">Locations</a>
-        <a href="#contact">Contact</a>
-        <a href="https://instagram.com/mommys_spoon" target="_blank" rel="noopener">Instagram</a>
+        <a href="#story" data-i18n="nav-story">Our Story</a>
+        <a href="#menu" data-i18n="nav-menu">Menu</a>
+        <a href="#locations" data-i18n="nav-locations">Locations</a>
+        <a href="#contact" data-i18n="nav-contact">Contact</a>
+        <a href="https://instagram.com/mommys_spoon" target="_blank" rel="noopener" data-i18n="nav-instagram">Instagram</a>
       </nav>
+      <button class="lang-btn" id="langToggle">AR</button>
       <button class="cart-btn" id="cartBtn" aria-label="Open cart">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span class="cart-count" id="cartCount">0</span>
@@ -399,31 +429,31 @@
   <button class="close" id="drawerClose" aria-label="Close menu">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
   </button>
-  <a href="#story">Our Story</a>
-  <a href="#menu">Menu</a>
-  <a href="#locations">Locations</a>
-  <a href="#contact">Contact</a>
-  <a href="https://instagram.com/mommys_spoon" target="_blank" rel="noopener">Instagram</a>
+  <a href="#story" data-i18n="nav-story">Our Story</a>
+  <a href="#menu" data-i18n="nav-menu">Menu</a>
+  <a href="#locations" data-i18n="nav-locations">Locations</a>
+  <a href="#contact" data-i18n="nav-contact">Contact</a>
+  <a href="https://instagram.com/mommys_spoon" target="_blank" rel="noopener" data-i18n="nav-instagram">Instagram</a>
 </div>
 
 <!-- ===== HERO ===== -->
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy reveal">
-      <span class="eyebrow">Homemade desserts · Lebanon</span>
-      <h1>Made With <em>Love</em>,<br>spooned with care.</h1>
-      <p class="lede">Small-batch jello, silky custard and our signature Velvet Duo - crafted from family recipes and made fresh to order, just for you.</p>
+      <span class="eyebrow" data-i18n="hero-eyebrow">Homemade desserts · Lebanon</span>
+      <h1>Made With <em data-i18n="hero-h1-em">Love</em>,<br><span data-i18n="hero-h1-line2">spooned with care.</span></h1>
+      <p class="lede" data-i18n="hero-lede">Small-batch jello, silky custard and our signature Velvet Duo - crafted from family recipes and made fresh to order, just for you.</p>
       <div class="hero-cta">
         <a class="btn" href="#menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          Order the Menu
+          <span data-i18n="hero-cta-order">Order the Menu</span>
         </a>
-        <a class="btn ghost js-order" href="#">Chat on WhatsApp</a>
+        <a class="btn ghost js-order" href="#" data-i18n="hero-cta-wa">Chat on WhatsApp</a>
       </div>
       <div class="hero-tags">
-        <span>Made fresh to order</span>
-        <span>Family recipes</span>
-        <span>Light &amp; Normal options</span>
+        <span data-i18n="hero-tag-1">Made fresh to order</span>
+        <span data-i18n="hero-tag-2">Family recipes</span>
+        <span data-i18n="hero-tag-3">Light &amp; Normal options</span>
       </div>
     </div>
     <div class="hero-logo reveal">
@@ -436,9 +466,9 @@
 <section class="story" id="story">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow">Our Progression</span>
-      <h2>From a home kitchen to a little dream</h2>
-      <p>Mommy's Spoon began the way the best things do - at home, with family recipes and a lot of love. Here's how the spoon keeps growing.</p>
+      <span class="eyebrow" data-i18n="story-eyebrow">Our Progression</span>
+      <h2 data-i18n="story-h2">From a home kitchen to a little dream</h2>
+      <p data-i18n="story-p">Mommy's Spoon began the way the best things do - at home, with family recipes and a lot of love. Here's how the spoon keeps growing.</p>
     </div>
     <div class="timeline">
       <div class="step reveal"><div class="num">01</div><h3>The Home Kitchen</h3><p>It started in our own kitchen - treasured family recipes, made by hand for the people we love most.</p></div>
@@ -453,16 +483,16 @@
 <section class="menu" id="menu">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow">The Menu</span>
-      <h2>Spoonfuls worth saving room for</h2>
-      <p>Pick your flavour &amp; sweetness, choose a quantity, then add to your cart. Checkout sends your order straight to us on WhatsApp.</p>
+      <span class="eyebrow" data-i18n="menu-eyebrow">The Menu</span>
+      <h2 data-i18n="menu-h2">Spoonfuls worth saving room for</h2>
+      <p data-i18n="menu-p">Pick your flavour &amp; sweetness, choose a quantity, then add to your cart. Checkout sends your order straight to us on WhatsApp.</p>
     </div>
     <div class="menu-grid">
 
       <!-- JELLO -->
       <article class="card reveal" data-product="Jello">
         <div class="card-photo">
-          <img class="prod-img" src="assets/jello-strawberry.jpeg" alt="Strawberry jello" />
+          <img class="prod-img" src="assets/jello-strawberry.jpeg" alt="Strawberry jello" loading="lazy" />
           <div class="prod-ph"></div>
         </div>
         <div class="card-body">
@@ -496,7 +526,7 @@
       <article class="card featured reveal" data-product="Velvet Duo">
         <div class="card-photo">
           <span class="tag-signature">Signature</span>
-          <img class="prod-img" src="assets/velvet-duo.jpeg" alt="Velvet Duo - custard and strawberry jello" />
+          <img class="prod-img" src="assets/velvet-duo.jpeg" alt="Velvet Duo - custard and strawberry jello" loading="lazy" />
           <div class="prod-ph"></div>
         </div>
         <div class="card-body">
@@ -529,7 +559,7 @@
       <!-- CUSTARD -->
       <article class="card reveal" data-product="Custard">
         <div class="card-photo">
-          <img class="prod-img" src="assets/custard-vanilla-chocolate.jpeg" alt="Vanilla and chocolate custard" />
+          <img class="prod-img" src="assets/custard-vanilla-chocolate.jpeg" alt="Vanilla and chocolate custard" loading="lazy" />
           <div class="prod-ph"></div>
         </div>
         <div class="card-body">
@@ -568,9 +598,9 @@
 <section class="locations" id="locations">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow">Where to Find Us</span>
-      <h2>Pinned across Lebanon</h2>
-      <p>Tap a pin or a card to see where we deliver and where you can pick up your spoonful. New spots are added as we grow.</p>
+      <span class="eyebrow" data-i18n="loc-eyebrow">Where to Find Us</span>
+      <h2 data-i18n="loc-h2">Pinned across Lebanon</h2>
+      <p data-i18n="loc-p">Tap a pin or a card to see where we deliver and where you can pick up your spoonful. New spots are added as we grow.</p>
     </div>
     <div class="loc-grid reveal">
       <div id="lebanon-map"></div>
@@ -620,9 +650,9 @@
 <section class="contact-us" id="contact">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow">Get in Touch</span>
-      <h2>We'd love to hear from you</h2>
-      <p>Have a question, a bulk order, or just want to say hello? Fill in the form and we'll get back to you on WhatsApp.</p>
+      <span class="eyebrow" data-i18n="contact-eyebrow">Get in Touch</span>
+      <h2 data-i18n="contact-h2">We'd love to hear from you</h2>
+      <p data-i18n="contact-p">Have a question, a bulk order, or just want to say hello? Fill in the form and we'll get back to you on WhatsApp.</p>
     </div>
     <div class="contact-us-grid reveal">
 
@@ -672,8 +702,9 @@
         <p class="sub">We'll reply on WhatsApp within a few hours.</p>
         <div class="form-row">
           <div class="form-group">
-            <label for="cf-name">Your name</label>
+            <label for="cf-name" data-i18n="form-name">Your name</label>
             <input type="text" id="cf-name" placeholder="e.g. Sarah" />
+            <span class="form-error" id="cf-name-err" data-i18n="form-name-err">Please enter your name.</span>
           </div>
           <div class="form-group">
             <label for="cf-phone">Phone / area</label>
@@ -691,8 +722,9 @@
           </select>
         </div>
         <div class="form-group">
-          <label for="cf-msg">Message</label>
+          <label for="cf-msg" data-i18n="form-msg">Message</label>
           <textarea id="cf-msg" placeholder="Tell us what you need..."></textarea>
+          <span class="form-error" id="cf-msg-err" data-i18n="form-msg-err">Please enter a message.</span>
         </div>
         <button class="btn wa full" id="contactSend">
           <svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.738-.981z"/></svg>
@@ -1039,21 +1071,105 @@
   initMap();
 
   /* =================================================================
-     CONTACT FORM
+     CONTACT FORM + VALIDATION
   ================================================================= */
   document.getElementById("contactSend").addEventListener("click", () => {
-    const name    = document.getElementById("cf-name").value.trim();
+    const nameEl  = document.getElementById("cf-name");
+    const msgEl   = document.getElementById("cf-msg");
+    const nameErr = document.getElementById("cf-name-err");
+    const msgErr  = document.getElementById("cf-msg-err");
+    const name    = nameEl.value.trim();
+    const message = msgEl.value.trim();
+    let valid = true;
+
+    if (!name) {
+      nameEl.classList.add("error"); nameErr.classList.add("show"); valid = false;
+    } else {
+      nameEl.classList.remove("error"); nameErr.classList.remove("show");
+    }
+    if (!message) {
+      msgEl.classList.add("error"); msgErr.classList.add("show"); valid = false;
+    } else {
+      msgEl.classList.remove("error"); msgErr.classList.remove("show");
+    }
+    if (!valid) return;
+
     const phone   = document.getElementById("cf-phone").value.trim();
     const subject = document.getElementById("cf-subject").value;
-    const message = document.getElementById("cf-msg").value.trim();
-
     let msg = "Hi Mommy's Spoon!\n\n";
     msg += "Subject: " + subject + "\n";
-    if (name)    msg += "Name: "  + name  + "\n";
-    if (phone)   msg += "Phone: " + phone + "\n";
-    if (message) msg += "\n" + message;
-
+    msg += "Name: "    + name    + "\n";
+    if (phone) msg += "Phone: " + phone + "\n";
+    msg += "\n" + message;
     window.open(waLink(msg), "_blank", "noopener");
+  });
+
+  /* =================================================================
+     ARABIC / ENGLISH LANGUAGE TOGGLE
+  ================================================================= */
+  const TRANSLATIONS = {
+    en: {
+      "nav-story": "Our Story", "nav-menu": "Menu", "nav-locations": "Locations",
+      "nav-contact": "Contact", "nav-instagram": "Instagram",
+      "hero-eyebrow": "Homemade desserts · Lebanon",
+      "hero-h1-em": "Love", "hero-h1-line2": "spooned with care.",
+      "hero-lede": "Small-batch jello, silky custard and our signature Velvet Duo - crafted from family recipes and made fresh to order, just for you.",
+      "hero-cta-order": "Order the Menu", "hero-cta-wa": "Chat on WhatsApp",
+      "hero-tag-1": "Made fresh to order", "hero-tag-2": "Family recipes", "hero-tag-3": "Light & Normal options",
+      "story-eyebrow": "Our Progression", "story-h2": "From a home kitchen to a little dream",
+      "story-p": "Mommy's Spoon began the way the best things do - at home, with family recipes and a lot of love. Here's how the spoon keeps growing.",
+      "menu-eyebrow": "The Menu", "menu-h2": "Spoonfuls worth saving room for",
+      "menu-p": "Pick your flavour & sweetness, choose a quantity, then add to your cart. Checkout sends your order straight to us on WhatsApp.",
+      "loc-eyebrow": "Where to Find Us", "loc-h2": "Pinned across Lebanon",
+      "loc-p": "Tap a pin or a card to see where we deliver and where you can pick up your spoonful. New spots are added as we grow.",
+      "contact-eyebrow": "Get in Touch", "contact-h2": "We'd love to hear from you",
+      "contact-p": "Have a question, a bulk order, or just want to say hello? Fill in the form and we'll get back to you on WhatsApp.",
+      "form-name": "Your name", "form-name-err": "Please enter your name.",
+      "form-msg": "Message", "form-msg-err": "Please enter a message.",
+    },
+    ar: {
+      "nav-story": "قصتنا", "nav-menu": "القائمة",
+      "nav-locations": "مواقعنا", "nav-contact": "تواصل معنا",
+      "nav-instagram": "انستغرام",
+      "hero-eyebrow": "حلويات منزلية · لبنان",
+      "hero-h1-em": "حب", "hero-h1-line2": "مقدمة باعتناء.",
+      "hero-lede": "جيلي بكميات محدودة، كاسترد حريري وثنائينا المميز - مصنوع من وصفات عائلية وطازج عند الطلب، خصيصاً لكم.",
+      "hero-cta-order": "اطلب من القائمة",
+      "hero-cta-wa": "تحدث على واتساب",
+      "hero-tag-1": "طازج عند الطلب",
+      "hero-tag-2": "وصفات عائلية",
+      "hero-tag-3": "خيار خفيف وعادي",
+      "story-eyebrow": "مسيرتنا",
+      "story-h2": "من مطبخ البيت الى حلم صغير",
+      "story-p": "بدأت ملعقة ماما كما تبدأ أجمل الأشياء - في البيت، بوصفات عائلية وكثير من الحب.",
+      "menu-eyebrow": "القائمة",
+      "menu-h2": "ملاعق تستحق الانتظار",
+      "menu-p": "اختر النكهة والحلاوة، حدد الكمية، وأضف إلى السلة. الدفع يرسل طلبك مباشرة على واتساب.",
+      "loc-eyebrow": "أين نتواجد",
+      "loc-h2": "منتشرون في أنحاء لبنان",
+      "loc-p": "اضغط على الدبوس أو البطاقة لمعرفة أين نوصل وأين يمكنك الاستلام.",
+      "contact-eyebrow": "تواصل معنا",
+      "contact-h2": "يسعدنا سماعكم",
+      "contact-p": "سؤال، طلب كبير، أو مجرد تحية؟ املأ النموذج وسنرد عليك عبر واتساب.",
+      "form-name": "اسمك", "form-name-err": "الرجاء إدخال اسمك.",
+      "form-msg": "الرسالة", "form-msg-err": "الرجاء إدخال رسالة.",
+    }
+  };
+
+  let currentLang = "en";
+  function applyLang(lang) {
+    currentLang = lang;
+    const isAr = lang === "ar";
+    document.documentElement.setAttribute("dir", isAr ? "rtl" : "ltr");
+    document.documentElement.setAttribute("lang", lang);
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.getAttribute("data-i18n");
+      if (TRANSLATIONS[lang][key] !== undefined) el.textContent = TRANSLATIONS[lang][key];
+    });
+    document.getElementById("langToggle").textContent = isAr ? "EN" : "AR";
+  }
+  document.getElementById("langToggle").addEventListener("click", () => {
+    applyLang(currentLang === "en" ? "ar" : "en");
   });
 
   /* =================================================================
