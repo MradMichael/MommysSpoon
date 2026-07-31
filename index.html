@@ -19,9 +19,12 @@
 <meta name="twitter:title" content="Mommy's Spoon - Homemade Desserts, Made With Love" />
 <meta name="twitter:description" content="Small-batch jello, silky custard and our signature Velvet Duo - handmade fresh to order in Lebanon." />
 <meta name="twitter:image" content="https://mradmichael.github.io/MommysSpoon/assets/velvet-duo.jpeg" />
+<link rel="canonical" href="https://mradmichael.github.io/MommysSpoon/" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FoodEstablishment","name":"Mommy's Spoon","description":"Small-batch homemade jello, custard and Velvet Duo - handmade from family recipes in Tannourine, Lebanon.","url":"https://mradmichael.github.io/MommysSpoon/","image":"https://mradmichael.github.io/MommysSpoon/assets/velvet-duo.jpeg","telephone":"+96181430401","address":{"@type":"PostalAddress","addressLocality":"Tannourine","addressRegion":"North Lebanon","addressCountry":"LB"},"servesCuisine":"Lebanese Desserts","hasMenu":"https://mradmichael.github.io/MommysSpoon/#menu","sameAs":["https://instagram.com/mommys_spoon","https://www.tiktok.com/@mommys.spoon"]}</script>
 <script>document.documentElement.classList.add("js");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://unpkg.com" />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <style>
@@ -355,6 +358,11 @@ footer{background:var(--espresso-deep);color:#E7D8CC;padding:66px 0 32px}
 .ap-add-sweet-row{display:flex;gap:10px;margin-bottom:18px}
 .ap-add-sweet-row input{flex:1}
 .ap-section-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:var(--brown-soft);margin-bottom:10px;display:block}
+/* toast */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--espresso);color:#fff;font-family:var(--sans);font-size:14px;font-weight:600;padding:11px 24px;border-radius:999px;box-shadow:var(--shadow-md);z-index:600;opacity:0;transition:opacity .28s ease,transform .28s cubic-bezier(.2,.8,.2,1);pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* cart browse CTA */
+.cart-browse-btn{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:11px 22px;font-size:14px}
 </style>
 </head>
 <body>
@@ -422,7 +430,7 @@ footer{background:var(--espresso-deep);color:#E7D8CC;padding:66px 0 32px}
     <div class="hero-visual rise d2">
       <div class="hero-plate"></div>
       <div class="hero-photo">
-        <img src="assets/jello-strawberry.jpeg" alt="Strawberry jello by Mommy's Spoon" />
+        <img src="assets/jello-strawberry.jpeg" alt="Strawberry jello by Mommy's Spoon" fetchpriority="high" />
       </div>
       <span class="hero-chip">Handmade desserts</span>
       <div class="hero-badge">
@@ -571,6 +579,8 @@ footer{background:var(--espresso-deep);color:#E7D8CC;padding:66px 0 32px}
     </div>
   </div>
 </footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <a class="fab js-order" href="#" aria-label="Order on WhatsApp">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.738-.981z"/></svg>
@@ -792,7 +802,7 @@ function renderFeaturedCard(p) {
   return `<article class="featured-card reveal" data-pid="${esc(p.id)}">
     <div class="featured-media">
       ${p.tag ? `<span class="tag-signature">${svgStar()}${esc(p.tag)}</span>` : ""}
-      <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" />
+      <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.opacity='0'" />
     </div>
     <div class="featured-body">
       ${p.eyebrow ? `<span class="eyebrow">${esc(p.eyebrow)}</span>` : ""}
@@ -810,7 +820,7 @@ function renderCard(p) {
   const fl = p.flavors && p.flavors.length === 1 ? p.flavors[0].name : "";
   return `<article class="card reveal" data-pid="${esc(p.id)}">
     <div class="card-photo">
-      <img class="prod-img" src="${esc(img)}" alt="${esc(p.name)}" loading="lazy" />
+      <img class="prod-img" src="${esc(img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.opacity='0'" />
     </div>
     <div class="card-body">
       <h3>${esc(p.name)}</h3>
@@ -891,6 +901,15 @@ const cartItemsEl = document.getElementById("cartItems");
 const cartCountEl = document.getElementById("cartCount");
 const checkoutBtn = document.getElementById("checkout");
 
+let toastTimer;
+function showToast(msg, dur = 2200) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), dur);
+}
+
 function saveCart() { localStorage.setItem(STORE_CART, JSON.stringify(cart)); }
 function keyOf(i) { return `${i.product}|${i.flavor}|${i.sweetness}`; }
 function addToCart(item) { const f = cart.find(i => keyOf(i) === keyOf(item)); if (f) f.qty += item.qty; else cart.push(item); saveCart(); renderCart(); openCart(); }
@@ -905,7 +924,7 @@ function renderCart() {
   const cb = document.getElementById("clearCart");
   if (cb) cb.style.display = cart.length ? "block" : "none";
   if (!cart.length) {
-    cartItemsEl.innerHTML = `<div class="cart-empty"><div class="big">Your spoon is empty</div><p>Add a dessert from the menu to get started.</p></div>`;
+    cartItemsEl.innerHTML = `<div class="cart-empty"><div class="big">Your spoon is empty</div><p>Add a dessert from the menu to get started.</p><a class="btn cart-browse-btn" href="#menu" onclick="closeCart()">Browse Menu</a></div>`;
     checkoutBtn.disabled = true; checkoutBtn.style.opacity = .5; return;
   }
   checkoutBtn.disabled = false; checkoutBtn.style.opacity = 1;
@@ -949,7 +968,7 @@ scrim.addEventListener("click", () => { closeCart(); });
 })();
 
 checkoutBtn.addEventListener("click", () => {
-  if (!cart.length) return;
+  if (!cart.length || checkoutBtn.disabled) return;
   const orders = getOrders();
   orders.unshift({ id: Date.now(), ts: new Date().toISOString(), items: JSON.parse(JSON.stringify(cart)) });
   if (orders.length > 50) orders.length = 50;
@@ -958,6 +977,8 @@ checkoutBtn.addEventListener("click", () => {
   cart.forEach(i => { msg += `- ${i.qty}x ${i.product}${i.flavor ? " - " + i.flavor : ""}${i.sweetness ? " (" + i.sweetness + ")" : ""}\n`; });
   msg += "\nName:\nDelivery address / area:\nPreferred date:\n\nThank you!";
   window.open(waLink(msg), "_blank", "noopener");
+  checkoutBtn.disabled = true; checkoutBtn.style.opacity = ".6";
+  setTimeout(() => { checkoutBtn.disabled = false; checkoutBtn.style.opacity = "1"; }, 4000);
 });
 
 renderCart();
@@ -1091,7 +1112,7 @@ document.getElementById("ap-pass").addEventListener("keydown", e => { if (e.key 
 document.getElementById("ap-pass2").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("ap-login-btn").click(); });
 
 document.getElementById("apLogout").addEventListener("click", () => { clearAdminSession(); showAdmin(); });
-document.getElementById("apBack").addEventListener("click", () => { location.hash = ""; });
+document.getElementById("apBack").addEventListener("click", () => { history.pushState(null, "", location.pathname); hideAdmin(); });
 
 // Tab switching
 document.querySelectorAll(".ap-tab-btn").forEach(btn => {
@@ -1143,9 +1164,16 @@ function renderAdminProducts() {
   });
   grid.querySelectorAll(".ap-edit-btn").forEach(btn => btn.addEventListener("click", () => openEditModal(+btn.dataset.i)));
   grid.querySelectorAll(".ap-del-btn").forEach(btn => {
+    let armed = false, t;
     btn.addEventListener("click", () => {
-      if (!confirm(`Delete "${getProducts()[+btn.dataset.i].name}"? This cannot be undone.`)) return;
+      if (!armed) {
+        armed = true; btn.textContent = "Sure?";
+        t = setTimeout(() => { armed = false; btn.textContent = "Delete"; }, 2500);
+        return;
+      }
+      clearTimeout(t);
       const ps2 = getProducts(); ps2.splice(+btn.dataset.i, 1); saveProducts(ps2); renderMenu(); renderAdminProducts();
+      showToast("Product deleted");
     });
   });
 }
@@ -1223,6 +1251,7 @@ function openEditModal(idx) {
     if (idx === -1) ps2.push(updated); else ps2[idx] = updated;
     saveProducts(ps2); renderMenu(); renderAdminProducts();
     document.getElementById("ap-modal").style.display = "none";
+    showToast(idx === -1 ? "Product added" : "Product saved");
   };
 }
 
@@ -1232,6 +1261,8 @@ document.getElementById("ap-modal-bg").addEventListener("click", () => { documen
 
 function renderAdminOrders() {
   const orders = getOrders();
+  const ordersTab = document.querySelector('.ap-tab-btn[data-tab="orders"]');
+  if (ordersTab) ordersTab.textContent = orders.length ? `Orders (${orders.length})` : "Orders";
   const el = document.getElementById("ap-orders-list");
   if (!orders.length) {
     el.innerHTML = `<div class="ap-empty-state"><div class="ap-empty-icon">📋</div><h3>No orders yet</h3><p>When customers checkout from the site, orders will appear here.</p></div>`;
@@ -1250,10 +1281,20 @@ function renderAdminOrders() {
   }).join("")}</div>`;
 }
 
-document.getElementById("apClearOrders").addEventListener("click", () => {
-  if (!confirm("Clear all orders from the log?")) return;
-  saveOrders([]); renderAdminOrders();
-});
+(function() {
+  const btn = document.getElementById("apClearOrders");
+  let armed = false, t;
+  btn.addEventListener("click", () => {
+    if (!getOrders().length) return;
+    if (!armed) {
+      armed = true; btn.textContent = "Tap again to clear";
+      t = setTimeout(() => { armed = false; btn.textContent = "Clear log"; }, 2500);
+      return;
+    }
+    clearTimeout(t); armed = false; btn.textContent = "Clear log";
+    saveOrders([]); renderAdminOrders(); showToast("Order log cleared");
+  });
+})();
 
 document.getElementById("apChangePass").addEventListener("click", async () => {
   const np = document.getElementById("ap-np").value;
@@ -1263,21 +1304,32 @@ document.getElementById("apChangePass").addEventListener("click", async () => {
   localStorage.setItem(ADMIN_HASH_KEY, await sha256(np));
   setApMsg("ap-pass-msg", "Password updated successfully!", "ok");
   document.getElementById("ap-np").value = ""; document.getElementById("ap-np2").value = "";
+  showToast("Password changed");
 });
 
 document.getElementById("apExport").addEventListener("click", () => {
   const config = `const PRODUCTS_DEFAULT = ${JSON.stringify(getProducts(), null, 2)};`;
   navigator.clipboard.writeText(config).then(() => {
     setApMsg("ap-export-msg", "Copied! Paste it into index.html at the PRODUCTS_DEFAULT variable.", "ok");
+    showToast("Config copied to clipboard");
   }).catch(() => {
     setApMsg("ap-export-msg", "Copy failed - please manually copy from the browser console: console.log(JSON.stringify(getProducts()))", "err");
   });
 });
 
-document.getElementById("apReset").addEventListener("click", () => {
-  if (!confirm("Reset all products to the original defaults? Your edits will be lost.")) return;
-  localStorage.removeItem(STORE_PRODUCTS); renderMenu(); renderAdminProducts();
-});
+(function() {
+  const btn = document.getElementById("apReset");
+  let armed = false, t;
+  btn.addEventListener("click", () => {
+    if (!armed) {
+      armed = true; btn.textContent = "Tap again to confirm";
+      t = setTimeout(() => { armed = false; btn.textContent = "Reset to defaults"; }, 2500);
+      return;
+    }
+    clearTimeout(t); armed = false; btn.textContent = "Reset to defaults";
+    localStorage.removeItem(STORE_PRODUCTS); renderMenu(); renderAdminProducts(); showToast("Products reset to defaults");
+  });
+})();
 
 // Init admin if hash present
 function checkHash() {
