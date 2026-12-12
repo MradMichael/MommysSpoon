@@ -1065,10 +1065,7 @@ function addToCart(item) {
   const f = cart.find(i => keyOf(i) === keyOf(item));
   if (f) f.qty = Math.min(QTY_MAX, f.qty + item.qty); else cart.push(item);
   saveCart(); renderCart();
-  // Laptops open the cart; phones stay on the menu with a short note,
-  // and the cart button and order bar give a small bounce.
-  const isPhone = window.matchMedia ? window.matchMedia("(max-width: 860px)").matches : window.innerWidth <= 860;
-  if (!isPhone) openCart();
+  // Stay on the menu: a short note, and the cart button and order bar give a small bounce.
   [cartBtn, document.getElementById("orderBarBtn")].forEach(el => { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); });
   showToast(T("toastAdded", { qty: item.qty, name: LT(item.product) }));
 }
