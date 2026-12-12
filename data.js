@@ -56,8 +56,8 @@ window.MS_DATA = {
     },
     {
       "id": "jello",
-      "available": true,
-      "featured": false,
+      "available": false,
+      "featured": true,
       "archived": false,
       "price": 0,
       "img": "assets/jello-strawberry.jpeg",
@@ -86,20 +86,6 @@ window.MS_DATA = {
           "name": {
             "en": "Strawberry",
             "ar": "فراولة"
-          },
-          "img": "assets/jello-strawberry.jpeg"
-        },
-        {
-          "name": {
-            "en": "Forest Fruit",
-            "ar": "توت بري"
-          },
-          "img": "assets/jello-strawberry.jpeg"
-        },
-        {
-          "name": {
-            "en": "Banana",
-            "ar": "موز"
           },
           "img": "assets/jello-strawberry.jpeg"
         }
@@ -311,5 +297,5 @@ window.MS_DATA = {
       "lng": 35.725
     }
   ],
-  "published": "2026-12-12T20:49:52.362Z"
+  "published": "2026-12-12T20:51:27.981Z"
 };
