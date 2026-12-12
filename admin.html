@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Mommy's Spoon - Admin</title>
+<meta name="claude:search" content="Private admin page for a small dessert shop site: edit products, prices and store locations in English and Arabic, then download the site's data file." />
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root{--cream:#FBF4E9;--cream-deep:#F3E7D2;--white:#FFFDFA;--espresso:#33231A;--brown:#563D30;--brown-soft:#8B7263;--pink:#E45D73;--pink-deep:#C7455C;--pink-tint:#FBE7EA;--line:rgba(86,61,48,.16);--ok:#2E7D4F;--serif:"Playfair Display",Georgia,serif;--sans:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;--ar:"Tajawal","Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--brown);background:var(--cream);line-height:1.5;font-size:15px}
+h1,h2,h3{font-family:var(--serif);color:var(--brown);font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:6px}
+.hidden{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+/* login */
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,var(--cream) 0%,var(--pink-tint) 100%)}
+.gate-card{background:var(--white);border-radius:24px;padding:36px 32px;max-width:400px;width:100%;box-shadow:0 16px 44px rgba(56,40,30,.12);text-align:center}
+.gate-card h1{font-size:28px;color:var(--pink-deep);margin-bottom:6px}
+.gate-card p{color:var(--brown-soft);font-size:14px;margin-bottom:20px}
+.gate-card input{width:100%;margin-bottom:10px}
+.gate-card .btn{width:100%;justify-content:center}
+.gate-err{color:var(--pink-deep);font-size:13.5px;min-height:20px;margin-top:6px}
+
+/* top */
+header{position:sticky;top:0;z-index:20;background:rgba(251,244,233,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--pink-deep)}
+.brand small{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brown-soft);margin-left:8px}
+.top .spacer{flex:1}
+.tabs{display:flex;gap:6px;padding-bottom:12px;overflow-x:auto}
+.tab{border:1.5px solid var(--line);background:var(--white);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--pink);border-color:var(--pink);color:#fff}
+.status{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--white);border:1px solid var(--line)}
+.status.changed{background:#FFF4D6;border-color:#E8C76A;color:#7A5A12}
+.status.same{color:var(--ok)}
+
+main{padding:24px 0 80px}
+.intro{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:20px;font-size:14px;color:var(--brown-soft)}
+.intro b{color:var(--brown)}
+.panel-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.panel-head h2{font-size:24px;flex:1}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:999px;background:var(--pink);color:#fff;font-weight:600;font-size:14px;padding:10px 18px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--pink-deep)}
+.btn.ghost{background:var(--white);color:var(--brown);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--pink);color:var(--pink-deep)}
+.btn.small{padding:6px 12px;font-size:13px}
+.btn.danger{background:var(--white);color:var(--pink-deep);border:1.5px solid var(--pink-tint)}
+.btn.danger:hover{background:var(--pink-tint)}
+.icon-btn{border:1.5px solid var(--line);background:var(--white);border-radius:10px;width:34px;height:34px;cursor:pointer;font-weight:700}
+.icon-btn:disabled{opacity:.35;cursor:default}
+
+.item{background:var(--white);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;overflow:hidden}
+.item.off{opacity:.72}
+.item-head{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.item-head img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--cream-deep);flex:none}
+.item-title{flex:1;min-width:0}
+.item-title b{display:block;font-size:16px}
+.item-title span{font-size:13px;color:var(--brown-soft)}
+.pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--cream-deep);color:var(--brown-soft);white-space:nowrap}
+.pill.on{background:#E3F2E8;color:var(--ok)}
+.pill.feat{background:var(--pink-tint);color:var(--pink-deep)}
+.item-tools{display:flex;gap:6px}
+.item-body{padding:4px 16px 18px;border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+.field>span{font-size:12.5px;font-weight:700;color:var(--brown-soft)}
+.field small{font-size:12px;color:var(--brown-soft)}
+input[type=text],input[type=number],input[type=password],input[type=url],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:9px 12px;font-size:14.5px}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
+[dir=rtl]{font-family:var(--ar);text-align:right}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+.checks label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--pink)}
+.sub{margin-top:16px;padding:12px;border-radius:14px;background:var(--cream)}
+.sub h4{font-size:13px;font-weight:700;color:var(--brown);margin-bottom:4px;font-family:var(--sans)}
+.sub p{font-size:12.5px;color:var(--brown-soft);margin-bottom:8px}
+.row{display:grid;gap:8px;align-items:center;margin-bottom:8px}
+.row.fl{grid-template-columns:1fr 1fr 1.2fr auto}
+.row.sw{grid-template-columns:1fr 1fr auto}
+.coords{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.hint{font-size:12.5px;margin-top:6px;min-height:18px}
+.hint.ok{color:var(--ok)}
+.hint.warn{color:#9A6B12}
+
+table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:14.5px}
+th{font-size:12.5px;color:var(--brown-soft);text-transform:uppercase;letter-spacing:.08em}
+td input{max-width:160px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{font-size:14px;color:var(--brown-soft);margin-bottom:12px}
+.card ol{font-size:14px;color:var(--brown);padding-left:20px;margin-bottom:12px}
+.card ol li{margin-bottom:4px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+#codeOut{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:200px;margin-top:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--espresso);color:#fff;padding:10px 20px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.row.fl{grid-template-columns:1fr 1fr}.row.fl .img-in{grid-column:1/2}.coords{grid-template-columns:1fr 1fr}.coords .btn{grid-column:1/-1}.item-head img{width:42px;height:42px}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <h1>Mommy's Spoon</h1>
+    <p id="gateText">Admin</p>
+    <input type="password" id="gatePass" aria-label="Password" placeholder="Password" autocomplete="current-password" />
+    <input type="password" id="gatePass2" class="hidden" aria-label="Repeat password" placeholder="Repeat password" autocomplete="new-password" />
+    <button class="btn" type="submit" id="gateBtn">Open admin</button>
+    <div class="gate-err" id="gateErr" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <span class="brand">Mommy's Spoon <small>Admin</small></span>
+        <span class="spacer"></span>
+        <span class="status" id="status" role="status"></span>
+        <a class="btn ghost small" id="previewLink" href="index.html?preview=1" target="_blank" rel="noopener">Preview on site</a>
+        <button class="btn ghost small" id="lockBtn" type="button">Lock</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="products" aria-selected="true">Products</button>
+        <button class="tab" role="tab" data-tab="locations" aria-selected="false">Locations</button>
+        <button class="tab" role="tab" data-tab="prices" aria-selected="false">Prices</button>
+        <button class="tab" role="tab" data-tab="publish" aria-selected="false">Publish</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">Changes save in this browser as you type. <b>Customers see them only after you publish</b>: download the new data.js from the Publish tab and replace the old one where the site is hosted.</div>
+
+    <section id="tab-products" role="tabpanel">
+      <div class="panel-head"><h2>Products</h2><button class="btn" type="button" id="addProduct">+ Add product</button></div>
+      <div id="productList"></div>
+    </section>
+
+    <section id="tab-locations" role="tabpanel" class="hidden">
+      <div class="panel-head"><h2>Store locations</h2><button class="btn" type="button" id="addLocation">+ Add location</button></div>
+      <div id="locationList"></div>
+    </section>
+
+    <section id="tab-prices" role="tabpanel" class="hidden">
+      <div class="panel-head"><h2>Prices</h2></div>
+      <div class="card">
+        <div class="grid2">
+          <label class="field"><span>Currency</span>
+            <select id="currency"><option value="USD">US dollars ($)</option><option value="LBP">Lebanese pounds (LBP)</option></select>
+          </label>
+        </div>
+        <div class="checks"><label><input type="checkbox" id="showPrices" /> Show prices on the website</label></div>
+        <p class="hint warn" id="showPricesNote"></p>
+      </div>
+      <table><thead><tr><th>Product</th><th>Price per cup</th></tr></thead><tbody id="priceRows"></tbody></table>
+    </section>
+
+    <section id="tab-publish" role="tabpanel" class="hidden">
+      <div class="panel-head"><h2>Publish</h2></div>
+      <div class="card">
+        <h3>Put your changes on the website</h3>
+        <ol>
+          <li>Check them first with <b>Preview on site</b> (top right).</li>
+          <li>Press <b>Download data.js</b>.</li>
+          <li>Where the site is hosted, replace the old data.js with the new one. Leave index.html as it is.</li>
+        </ol>
+        <div class="btns">
+          <button class="btn" type="button" id="downloadBtn">Download data.js</button>
+          <button class="btn ghost" type="button" id="copyBtn">Copy the code</button>
+          <button class="btn ghost" type="button" id="showCodeBtn">Show the code</button>
+        </div>
+        <textarea id="codeOut" class="hidden" readonly aria-label="data.js code"></textarea>
+      </div>
+      <div class="card">
+        <h3>Load a data.js file</h3>
+        <p>Use this to continue editing on another computer: load the data.js that's on the site now.</p>
+        <div class="btns">
+          <label class="btn ghost" for="importFile" style="cursor:pointer">Choose data.js</label>
+          <input type="file" id="importFile" accept=".js,.json,text/javascript,application/json" class="hidden" />
+        </div>
+        <textarea id="importText" placeholder="Or paste the code of data.js here" style="margin-top:12px"></textarea>
+        <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" id="importBtn">Load pasted code</button></div>
+        <p class="hint" id="importHint"></p>
+      </div>
+      <div class="card">
+        <h3>Start over</h3>
+        <p>Throw away the changes saved in this browser and go back to what the website has now.</p>
+        <button class="btn danger" type="button" id="resetBtn">Discard my changes</button>
+      </div>
+      <div class="card">
+        <h3>Admin password</h3>
+        <p>The password is kept in this browser only. It keeps casual visitors out of this page, but it is not real security, since the page itself is public: keep its address to yourself.</p>
+        <div class="grid2">
+          <input type="password" id="newPass" placeholder="New password" aria-label="New password" autocomplete="new-password" />
+          <input type="password" id="newPass2" placeholder="Repeat new password" aria-label="Repeat new password" autocomplete="new-password" />
+        </div>
+        <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="passBtn">Change password</button></div>
+        <p class="hint" id="passHint"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+const KEY_DRAFT = "mommys_spoon_admin_draft_v2";
+const KEY_HASH = "mommys_spoon_admin_hash";
+const KEY_SESSION = "mommys_spoon_admin_open";
+const IMAGES = ["assets/velvet-duo.jpeg", "assets/jello-strawberry.jpeg", "assets/custard-vanilla-chocolate.jpeg", "assets/custard-chocolate.jpeg", "assets/logo.jpeg"];
+
+function makeStore(kind) {
+  let s = null;
+  try { s = window[kind]; s.setItem("__t", "1"); s.removeItem("__t"); } catch (e) { s = null; }
+  const mem = {};
+  return {
+    ok: !!s,
+    getItem(k) { try { return s ? s.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return mem[k] || null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (s) s.setItem(k, v); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (s) s.removeItem(k); } catch (e) {} }
+  };
+}
+const store = makeStore("localStorage");
+const session = makeStore("sessionStorage");
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+let toastT;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2400); }
+
+// ─── Data ───────────────────────────────────────────────────────────────────
+const tx = v => (v && typeof v === "object") ? { en: v.en || "", ar: v.ar || "" } : { en: v || "", ar: "" };
+function normalize(d) {
+  d = d && typeof d === "object" ? d : {};
+  const out = { updated: d.updated || "", settings: { currency: "USD", showPrices: false }, products: [], locations: [] };
+  if (d.settings) { out.settings.currency = d.settings.currency === "LBP" ? "LBP" : "USD"; out.settings.showPrices = d.settings.showPrices === true; }
+  (Array.isArray(d.products) ? d.products : []).forEach(p => {
+    if (!p) return;
+    out.products.push({
+      id: String(p.id || ("p-" + Math.random().toString(36).slice(2, 8))),
+      available: p.available !== false, featured: !!p.featured,
+      price: p.price === "" || p.price == null || !isFinite(+p.price) ? null : +p.price,
+      img: String(p.img || ""),
+      name: tx(p.name), desc: tx(p.desc), tag: tx(p.tag), eyebrow: tx(p.eyebrow), flavorNote: tx(p.flavorNote),
+      flavors: (Array.isArray(p.flavors) ? p.flavors : []).map(f => ({ name: tx(f && f.name), img: String((f && f.img) || "") })),
+      sweetness: (Array.isArray(p.sweetness) ? p.sweetness : []).map(tx)
+    });
+  });
+  (Array.isArray(d.locations) ? d.locations : []).forEach(l => {
+    if (!l) return;
+    const num = v => v === "" || v == null || !isFinite(+v) ? null : +v;
+    out.locations.push({
+      id: String(l.id || ("l-" + Math.random().toString(36).slice(2, 8))),
+      available: l.available !== false,
+      name: tx(l.name), area: tx(l.area), note: tx(l.note),
+      mapsUrl: String(l.mapsUrl || ""), lat: num(l.lat), lng: num(l.lng)
+    });
+  });
+  return out;
+}
+const PUBLISHED = normalize(window.MS_DATA);
+let data;
+try { const d = JSON.parse(store.getItem(KEY_DRAFT) || "null"); data = d ? normalize(d) : clone(PUBLISHED); } catch (e) { data = clone(PUBLISHED); }
+
+function comparable(d) { const c = clone(d); delete c.updated; return JSON.stringify(c); }
+function save() {
+  store.setItem(KEY_DRAFT, JSON.stringify(data));
+  const changed = comparable(data) !== comparable(PUBLISHED);
+  const st = $("status");
+  st.textContent = changed ? "Changes not on the site yet" : "Same as the website";
+  st.className = "status " + (changed ? "changed" : "same");
+}
+
+// ─── Password gate ──────────────────────────────────────────────────────────
+async function hash(s) {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("mommys-spoon:" + s));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) { // older browsers or non-secure pages
+    let h = 0; const t = "mommys-spoon:" + s; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return "w" + h;
+  }
+}
+function openApp() { $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); session.setItem(KEY_SESSION, "1"); renderAll(); }
+(function gate() {
+  const saved = store.getItem(KEY_HASH);
+  const creating = !saved;
+  if (!creating && session.getItem(KEY_SESSION) === "1") return openApp();
+  if (creating) {
+    $("gateText").textContent = "Choose a password for this admin page. It's kept in this browser only.";
+    $("gatePass2").classList.remove("hidden");
+    $("gatePass").setAttribute("autocomplete", "new-password");
+    $("gateBtn").textContent = "Set password and open";
+  }
+  setTimeout(() => $("gatePass").focus(), 50);
+  $("gateForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const p = $("gatePass").value, err = $("gateErr");
+    if (creating) {
+      if (p.length < 4) { err.textContent = "Use at least 4 characters."; return; }
+      if (p !== $("gatePass2").value) { err.textContent = "The two passwords don't match."; return; }
+      store.setItem(KEY_HASH, await hash(p)); openApp();
+    } else {
+      if (await hash(p) === saved) openApp();
+      else { err.textContent = "That password isn't right."; $("gatePass").select(); }
+    }
+  });
+})();
+$("lockBtn").addEventListener("click", () => { session.removeItem(KEY_SESSION); location.reload(); });
+
+// ─── Tabs ───────────────────────────────────────────────────────────────────
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", String(x === t)));
+  document.querySelectorAll("[role=tabpanel]").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + t.dataset.tab));
+  if (t.dataset.tab === "prices") renderPrices();
+  if (t.dataset.tab === "publish") refreshCode();
+}));
+
+// ─── Helpers for bilingual fields ───────────────────────────────────────────
+function pair(label, path, value, opts) {
+  opts = opts || {};
+  const tag = opts.area ? "textarea" : "input";
+  const box = (lang, ph) => tag === "textarea"
+    ? `<textarea data-path="${path}.${lang}" ${lang === "ar" ? 'dir="rtl" lang="ar"' : ""} placeholder="${ph}">${esc(value[lang])}</textarea>`
+    : `<input type="text" data-path="${path}.${lang}" ${lang === "ar" ? 'dir="rtl" lang="ar"' : ""} value="${esc(value[lang])}" placeholder="${ph}" />`;
+  return `<div class="grid2"><label class="field"><span>${label} (English)</span>${box("en", opts.ph || "")}</label><label class="field"><span>${label} (Arabic)</span>${box("ar", opts.phAr || "")}</label></div>`;
+}
+function setPath(obj, path, val) {
+  const parts = path.split(".");
+  let o = obj;
+  for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
+  o[parts[parts.length - 1]] = val;
+}
+function imgOptions() { return `<datalist id="imgList">${IMAGES.map(i => `<option value="${i}"></option>`).join("")}</datalist>`; }
+const open = { products: new Set(), locations: new Set() };
+
+// ─── Products ───────────────────────────────────────────────────────────────
+function renderProducts() {
+  const list = $("productList");
+  if (!data.products.length) { list.innerHTML = `<p class="intro">No products yet.</p>`; return; }
+  list.innerHTML = imgOptions() + data.products.map((p, i) => {
+    const img = (p.flavors[0] && p.flavors[0].img) || p.img;
+    const isOpen = open.products.has(p.id);
+    return `<div class="item${p.available ? "" : " off"}" data-i="${i}">
+      <div class="item-head" data-toggle="products" data-id="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${isOpen}">
+        <img src="${esc(img)}" alt="" onerror="this.style.visibility='hidden'" />
+        <div class="item-title"><b>${esc(p.name.en || "New product")}</b><span>${esc(p.name.ar)}</span></div>
+        ${p.featured ? `<span class="pill feat">Featured</span>` : ""}
+        <span class="pill ${p.available ? "on" : ""}">${p.available ? "On the menu" : "Hidden"}</span>
+        <div class="item-tools">
+          <button class="icon-btn" type="button" data-move="-1" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button class="icon-btn" type="button" data-move="1" aria-label="Move down" ${i === data.products.length - 1 ? "disabled" : ""}>↓</button>
+        </div>
+      </div>
+      ${isOpen ? `<div class="item-body">
+        <div class="checks">
+          <label><input type="checkbox" data-bool="available" ${p.available ? "checked" : ""} /> On the menu</label>
+          <label><input type="checkbox" data-bool="featured" ${p.featured ? "checked" : ""} /> Featured (big card at the top)</label>
+        </div>
+        ${pair("Name", "name", p.name)}
+        ${pair("Description", "desc", p.desc, { area: true })}
+        <div class="grid2">
+          <label class="field"><span>Photo</span><input type="text" list="imgList" data-path="img" value="${esc(p.img)}" /><small>Pick one or type the path of a photo you uploaded with the site.</small></label>
+          <label class="field"><span>Price per cup (hidden on the site for now)</span><input type="number" min="0" step="0.01" data-price value="${p.price == null ? "" : p.price}" placeholder="Not set" /></label>
+        </div>
+        ${pair("Flavour line (when there are no flavour choices)", "flavorNote", p.flavorNote)}
+        ${p.featured ? pair("Badge on the photo", "tag", p.tag) + pair("Small line above the name", "eyebrow", p.eyebrow) : ""}
+        <div class="sub">
+          <h4>Flavours</h4>
+          <p>Two or more show as choices. One shows as a fixed flavour. Each flavour can have its own photo.</p>
+          ${p.flavors.map((f, fi) => `<div class="row fl">
+            <input type="text" data-path="flavors.${fi}.name.en" value="${esc(f.name.en)}" placeholder="English" aria-label="Flavour ${fi + 1} in English" />
+            <input type="text" dir="rtl" lang="ar" data-path="flavors.${fi}.name.ar" value="${esc(f.name.ar)}" placeholder="عربي" aria-label="Flavour ${fi + 1} in Arabic" />
+            <input type="text" class="img-in" list="imgList" data-path="flavors.${fi}.img" value="${esc(f.img)}" placeholder="Photo (optional)" aria-label="Flavour ${fi + 1} photo" />
+            <button class="icon-btn" type="button" data-del-flavor="${fi}" aria-label="Remove flavour ${fi + 1}">✕</button>
+          </div>`).join("")}
+          <button class="btn ghost small" type="button" data-add-flavor>+ Add flavour</button>
+        </div>
+        <div class="sub">
+          <h4>Sweetness choices</h4>
+          ${p.sweetness.map((s, si) => `<div class="row sw">
+            <input type="text" data-path="sweetness.${si}.en" value="${esc(s.en)}" placeholder="English" aria-label="Sweetness ${si + 1} in English" />
+            <input type="text" dir="rtl" lang="ar" data-path="sweetness.${si}.ar" value="${esc(s.ar)}" placeholder="عربي" aria-label="Sweetness ${si + 1} in Arabic" />
+            <button class="icon-btn" type="button" data-del-sweet="${si}" aria-label="Remove sweetness ${si + 1}">✕</button>
+          </div>`).join("")}
+          <button class="btn ghost small" type="button" data-add-sweet>+ Add sweetness</button>
+        </div>
+        <div class="btns" style="margin-top:16px"><button class="btn danger small" type="button" data-delete>Delete product</button></div>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+}
+$("productList").addEventListener("input", e => {
+  const item = e.target.closest(".item"); if (!item) return;
+  const p = data.products[+item.dataset.i];
+  if (e.target.dataset.path) setPath(p, e.target.dataset.path, e.target.value);
+  else if ("price" in e.target.dataset) p.price = e.target.value === "" ? null : Math.max(0, +e.target.value);
+  else return;
+  if (e.target.dataset.path === "name.en" || e.target.dataset.path === "name.ar") {
+    const t = item.querySelector(".item-title"); t.querySelector("b").textContent = p.name.en || "New product"; t.querySelector("span").textContent = p.name.ar;
+  }
+  save();
+});
+$("productList").addEventListener("change", e => {
+  const item = e.target.closest(".item"); if (!item) return;
+  const i = +item.dataset.i, p = data.products[i];
+  if (e.target.dataset.bool) {
+    p[e.target.dataset.bool] = e.target.checked;
+    if (e.target.dataset.bool === "featured" && e.target.checked) data.products.forEach((x, j) => { if (j !== i) x.featured = false; });
+    save(); renderProducts();
+  } else if (e.target.dataset.path && /img$/.test(e.target.dataset.path)) { renderProducts(); }
+});
+$("productList").addEventListener("click", e => listClick(e, "products", renderProducts, (p, b) => {
+  if ("addFlavor" in b.dataset) p.flavors.push({ name: { en: "", ar: "" }, img: "" });
+  else if (b.dataset.delFlavor != null) p.flavors.splice(+b.dataset.delFlavor, 1);
+  else if ("addSweet" in b.dataset) p.sweetness.push({ en: "", ar: "" });
+  else if (b.dataset.delSweet != null) p.sweetness.splice(+b.dataset.delSweet, 1);
+  else return false;
+  return true;
+}));
+$("addProduct").addEventListener("click", () => {
+  const id = "p-" + Date.now().toString(36);
+  data.products.push({ id, available: true, featured: false, price: null, img: "", name: { en: "", ar: "" }, desc: { en: "", ar: "" }, tag: { en: "", ar: "" }, eyebrow: { en: "", ar: "" }, flavorNote: { en: "", ar: "" }, flavors: [], sweetness: [{ en: "Light", ar: "خفيف" }, { en: "Normal", ar: "عادي" }] });
+  open.products.add(id); save(); renderProducts();
+  const last = $("productList").lastElementChild; last && last.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+// Shared clicks for both lists: open/close, move, delete.
+function listClick(e, kind, rerender, extra) {
+  const item = e.target.closest(".item"); if (!item) return;
+  const arr = data[kind], i = +item.dataset.i, obj = arr[i];
+  const b = e.target.closest("button");
+  if (b) {
+    e.stopPropagation();
+    if (b.dataset.move) { const j = i + +b.dataset.move; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; save(); rerender(); return; }
+    if ("delete" in b.dataset) {
+      const name = obj.name.en || obj.name.ar || "this item";
+      if (!confirm(`Delete ${name}? You can bring it back with Discard my changes until you publish.`)) return;
+      arr.splice(i, 1); save(); rerender(); return;
+    }
+    if (extra && extra(obj, b)) { save(); rerender(); }
+    return;
+  }
+  const head = e.target.closest("[data-toggle]");
+  if (head && !e.target.closest("input,textarea,select,label")) { const s = open[kind]; s.has(obj.id) ? s.delete(obj.id) : s.add(obj.id); rerender(); }
+}
+document.addEventListener("keydown", e => {
+  const h = e.target.closest && e.target.closest("[data-toggle]");
+  if (h && (e.key === "Enter" || e.key === " ") && e.target === h) { e.preventDefault(); h.click(); }
+});
+
+// ─── Locations ──────────────────────────────────────────────────────────────
+function coordsFromUrl(url) {
+  url = String(url || "");
+  let m = url.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || url.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) ||
+          url.match(/[?&](?:q|query|ll|destination)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/i) ||
+          url.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if (!m) return null;
+  const lat = +m[1], lng = +m[2];
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+}
+function renderLocations() {
+  const list = $("locationList");
+  if (!data.locations.length) { list.innerHTML = `<p class="intro">No locations yet.</p>`; return; }
+  list.innerHTML = data.locations.map((l, i) => {
+    const isOpen = open.locations.has(l.id);
+    const pinned = l.lat != null && l.lng != null;
+    return `<div class="item${l.available ? "" : " off"}" data-i="${i}">
+      <div class="item-head" data-toggle="locations" data-id="${esc(l.id)}" role="button" tabindex="0" aria-expanded="${isOpen}">
+        <div class="item-title"><b>${esc(l.name.en || "New location")}</b><span>${esc(l.area.en)}${l.name.ar ? " · " + esc(l.name.ar) : ""}</span></div>
+        <span class="pill ${pinned ? "on" : ""}">${pinned ? "On the map" : "No pin"}</span>
+        <span class="pill ${l.available ? "on" : ""}">${l.available ? "Shown" : "Hidden"}</span>
+        <div class="item-tools">
+          <button class="icon-btn" type="button" data-move="-1" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button class="icon-btn" type="button" data-move="1" aria-label="Move down" ${i === data.locations.length - 1 ? "disabled" : ""}>↓</button>
+        </div>
+      </div>
+      ${isOpen ? `<div class="item-body">
+        <div class="checks"><label><input type="checkbox" data-bool="available" ${l.available ? "checked" : ""} /> Show on the website</label></div>
+        ${pair("Store name", "name", l.name)}
+        ${pair("Area", "area", l.area, { ph: "e.g. North Lebanon" })}
+        ${pair("Note", "note", l.note, { ph: "e.g. Find us in the fridge by the entrance" })}
+        <label class="field"><span>Google Maps link (for Get directions)</span><input type="url" data-path="mapsUrl" value="${esc(l.mapsUrl)}" placeholder="https://www.google.com/maps/..." /><small>In Google Maps, open the store, press Share and copy the link. A long link usually also holds the exact pin.</small></label>
+        <div class="coords">
+          <label class="field"><span>Latitude</span><input type="number" step="any" data-num="lat" value="${l.lat == null ? "" : l.lat}" /></label>
+          <label class="field"><span>Longitude</span><input type="number" step="any" data-num="lng" value="${l.lng == null ? "" : l.lng}" /></label>
+          <button class="btn ghost small" type="button" data-pin>Take the pin from the link</button>
+        </div>
+        <p class="hint" data-hint></p>
+        <div class="btns" style="margin-top:12px">
+          ${pinned ? `<a class="btn ghost small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lng}">Check the pin in Google Maps</a>` : ""}
+          <button class="btn danger small" type="button" data-delete>Delete location</button>
+        </div>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+}
+$("locationList").addEventListener("input", e => {
+  const item = e.target.closest(".item"); if (!item) return;
+  const l = data.locations[+item.dataset.i];
+  if (e.target.dataset.path) setPath(l, e.target.dataset.path, e.target.value);
+  else if (e.target.dataset.num) { const v = e.target.value; l[e.target.dataset.num] = v === "" || !isFinite(+v) ? null : +v; }
+  else return;
+  if (/^name\./.test(e.target.dataset.path || "")) item.querySelector(".item-title b").textContent = l.name.en || "New location";
+  save();
+});
+$("locationList").addEventListener("change", e => {
+  const item = e.target.closest(".item"); if (!item) return;
+  if (e.target.dataset.bool) { data.locations[+item.dataset.i][e.target.dataset.bool] = e.target.checked; save(); renderLocations(); }
+  else if (e.target.dataset.num) renderLocations();
+});
+$("locationList").addEventListener("click", e => listClick(e, "locations", renderLocations, (l, b, ) => {
+  if (!("pin" in b.dataset)) return false;
+  const c = coordsFromUrl(l.mapsUrl);
+  if (!c) {
+    const hint = b.closest(".item").querySelector("[data-hint]");
+    hint.className = "hint warn";
+    hint.textContent = /goo\.gl|maps\.app/.test(l.mapsUrl) ? "Short share links don't hold the pin. Open the link in a browser, then copy the long address from the address bar and paste it here." : "No pin found in that link. You can type the latitude and longitude instead.";
+    return false;
+  }
+  l.lat = +c.lat.toFixed(6); l.lng = +c.lng.toFixed(6); toast("Pin taken from the link");
+  return true;
+}));
+$("addLocation").addEventListener("click", () => {
+  const id = "l-" + Date.now().toString(36);
+  data.locations.push({ id, available: true, name: { en: "", ar: "" }, area: { en: "", ar: "" }, note: { en: "", ar: "" }, mapsUrl: "", lat: null, lng: null });
+  open.locations.add(id); save(); renderLocations();
+  const last = $("locationList").lastElementChild; last && last.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+// ─── Prices ─────────────────────────────────────────────────────────────────
+function renderPrices() {
+  $("currency").value = data.settings.currency;
+  $("showPrices").checked = data.settings.showPrices;
+  $("showPricesNote").textContent = data.settings.showPrices ? "Prices will show on the menu, in the cart and in the WhatsApp message once you publish." : "Prices are saved for your records and stay off the website.";
+  $("priceRows").innerHTML = data.products.length ? data.products.map((p, i) => `<tr><td>${esc(p.name.en || "New product")}${p.available ? "" : " <span class=\"pill\">Hidden</span>"}</td><td><input type="number" min="0" step="0.01" data-i="${i}" value="${p.price == null ? "" : p.price}" placeholder="Not set" aria-label="Price of ${esc(p.name.en)}" /></td></tr>`).join("") : `<tr><td colspan="2">No products yet.</td></tr>`;
+}
+$("priceRows").addEventListener("input", e => { const i = e.target.dataset.i; if (i == null) return; data.products[+i].price = e.target.value === "" ? null : Math.max(0, +e.target.value); save(); });
+$("currency").addEventListener("change", e => { data.settings.currency = e.target.value; save(); });
+$("showPrices").addEventListener("change", e => {
+  if (e.target.checked && data.products.some(p => p.available && p.price == null)) toast("Some products on the menu have no price yet");
+  data.settings.showPrices = e.target.checked; save(); renderPrices();
+});
+
+// ─── Publish ────────────────────────────────────────────────────────────────
+function buildFile() {
+  const out = clone(data);
+  out.updated = new Date().toISOString().slice(0, 10);
+  return `/* Mommy's Spoon site data: products, prices and store locations.\n   Made with admin.html on ${out.updated}. Replace the old data.js with this file to publish. */\nwindow.MS_DATA = ${JSON.stringify(out, null, 2)};\n`;
+}
+function refreshCode() { if (!$("codeOut").classList.contains("hidden")) $("codeOut").value = buildFile(); }
+$("downloadBtn").addEventListener("click", () => {
+  try {
+    const blob = new Blob([buildFile()], { type: "text/javascript" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "data.js";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("data.js downloaded");
+  } catch (e) { $("showCodeBtn").click(); toast("Download blocked here. Copy the code instead."); }
+});
+$("copyBtn").addEventListener("click", async () => {
+  const code = buildFile();
+  try { await navigator.clipboard.writeText(code); toast("Code copied"); }
+  catch (e) { const t = $("codeOut"); t.classList.remove("hidden"); t.value = code; t.focus(); t.select(); toast("Select all and copy it from the box"); }
+});
+$("showCodeBtn").addEventListener("click", () => { const t = $("codeOut"); t.classList.toggle("hidden"); if (!t.classList.contains("hidden")) t.value = buildFile(); });
+
+// Reads a data.js as data only: takes the JSON between "MS_DATA =" and the last "}".
+function parseDataFile(text) {
+  text = String(text || "");
+  const start = text.indexOf("{", Math.max(0, text.indexOf("MS_DATA")));
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end < start) throw new Error("no data");
+  const d = JSON.parse(text.slice(start, end + 1));
+  if (!d || !Array.isArray(d.products)) throw new Error("no products");
+  return normalize(d);
+}
+function importText(text) {
+  const hint = $("importHint");
+  try {
+    const d = parseDataFile(text);
+    if (!confirm(`Load ${d.products.length} products and ${d.locations.length} locations? This replaces what's in the admin now.`)) return;
+    data = d; save(); renderAll(); hint.className = "hint ok"; hint.textContent = "Loaded."; $("importText").value = "";
+  } catch (e) { hint.className = "hint warn"; hint.textContent = "That doesn't look like a data.js from this admin."; }
+}
+$("importBtn").addEventListener("click", () => importText($("importText").value));
+$("importFile").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => importText(r.result); r.readAsText(f); e.target.value = "";
+});
+$("resetBtn").addEventListener("click", () => {
+  if (!confirm("Discard the changes saved in this browser and go back to what the website has now?")) return;
+  data = clone(PUBLISHED); store.removeItem(KEY_DRAFT); save(); renderAll(); toast("Back to the website's version");
+});
+$("passBtn").addEventListener("click", async () => {
+  const a = $("newPass").value, b = $("newPass2").value, hint = $("passHint");
+  if (a.length < 4) { hint.className = "hint warn"; hint.textContent = "Use at least 4 characters."; return; }
+  if (a !== b) { hint.className = "hint warn"; hint.textContent = "The two passwords don't match."; return; }
+  store.setItem(KEY_HASH, await hash(a)); $("newPass").value = $("newPass2").value = ""; hint.className = "hint ok"; hint.textContent = "Password changed.";
+});
+$("previewLink").addEventListener("click", () => save());
+
+function renderAll() { renderProducts(); renderLocations(); renderPrices(); refreshCode(); save(); }
+if (!window.MS_DATA) toast("data.js didn't load. Keep it next to admin.html.");
+})();
+</script>
+</body>
+</html>
