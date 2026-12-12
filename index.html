@@ -648,7 +648,9 @@ html[dir="rtl"] input[type="tel"]{direction:ltr;text-align:right}
   </div>
 </aside>
 
-<script src="data.js"></script>
+<!-- data.js changes whenever the admin publishes: ask for a fresh copy (new each minute) instead of an old one kept by the browser. -->
+<script>document.write('<script src="data.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
+<noscript><script src="data.js"></script></noscript>
 <script>
 // ─── DATA ───────────────────────────────────────────────────────────────────
 // Products, prices and locations live in data.js, edited from admin.html.

@@ -249,7 +249,9 @@ td input{max-width:160px}
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="data.js"></script>
+<!-- data.js changes whenever the admin publishes: ask for a fresh copy (new each minute) instead of an old one kept by the browser. -->
+<script>document.write('<script src="data.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
+<noscript><script src="data.js"></script></noscript>
 <script>
 (function () {
 const KEY_DRAFT = "mommys_spoon_admin_draft_v2";
@@ -628,9 +630,10 @@ $("showPrices").addEventListener("change", e => {
 });
 
 // ─── Publish ────────────────────────────────────────────────────────────────
-function buildFile() {
+function buildFile(stamp) {
   const out = clone(data);
   out.updated = new Date().toISOString().slice(0, 10);
+  if (stamp) out.published = stamp;
   return `/* Mommy's Spoon site data: products, prices and store locations.\n   Made with admin.html on ${out.updated}. Replace the old data.js with this file to publish. */\nwindow.MS_DATA = ${JSON.stringify(out, null, 2)};\n`;
 }
 function refreshCode() { if (!$("codeOut").classList.contains("hidden")) $("codeOut").value = buildFile(); }
@@ -711,14 +714,32 @@ $("ghPublish").addEventListener("click", async () => {
   btn.disabled = true; hint.className = "hint"; hint.textContent = "Publishing…";
   try {
     const when = new Date().toISOString().slice(0, 16).replace("T", " ");
-    await ghPut("data.js", b64(buildFile()), `Update menu and stores from the admin (${when} UTC)`);
+    const stamp = new Date().toISOString();
+    await ghPut("data.js", b64(buildFile(stamp)), `Update menu and stores from the admin (${when} UTC)`);
     PUBLISHED = clone(data); save();
-    hint.className = "hint ok"; hint.textContent = "Published. The website shows it in about a minute (sometimes a few). Refresh the site to see it.";
-    toast("Published");
+    hint.className = "hint"; hint.textContent = "Saved to GitHub. GitHub is now rebuilding the website (usually about a minute). This message changes when it's live…";
+    toast("Saved. Going live in about a minute");
+    waitLive(stamp);
   } catch (e) {
     hint.className = "hint bad"; hint.textContent = e.why || "Publishing didn't work. Your changes are still saved here.";
   } finally { btn.disabled = false; }
 });
+
+// Checks the live data.js every 10 seconds (for up to 5 minutes) until it carries
+// this publish's stamp, so "live" is only said once it really is.
+let liveTimer = null;
+function waitLive(stamp) {
+  clearTimeout(liveTimer);
+  const hint = $("ghHint"), until = Date.now() + 5 * 60000;
+  const check = async () => {
+    let text = "";
+    try { text = await (await fetch("data.js?v=" + Date.now(), { cache: "no-store" })).text(); } catch (e) {}
+    if (text.includes(stamp)) { hint.className = "hint ok"; hint.textContent = "Live now. Reload the website to see your changes."; toast("Live on the website"); return; }
+    if (Date.now() > until) { hint.className = "hint warn"; hint.textContent = "Saved on GitHub, but the website hasn't picked it up after 5 minutes. Reload the website in a little while; if it still shows the old version, tell Claude."; return; }
+    liveTimer = setTimeout(check, 10000);
+  };
+  liveTimer = setTimeout(check, 15000);
+}
 
 // Photos: shrunk in the browser, then saved to assets/uploads/ in the site's
 // repository right away. The site uses one only after you publish.
