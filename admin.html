@@ -92,6 +92,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
 .hint.ok{color:var(--ok)}
 .hint.warn{color:#9A6B12}
 .hint.bad{color:#B3261E}
+.price-card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.price-main{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.price-main label{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--brown-soft)}
+.price-card input[type=number]{width:110px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
+.price-card input::placeholder{color:#b9aca3}
+table.combo{margin-top:10px;width:auto;border-collapse:collapse;font-size:13.5px}
+table.combo th{font-weight:600;text-align:start;padding:4px 10px 4px 0;color:var(--brown-soft)}
+table.combo td{padding:3px 8px 3px 0}
+table.combo input[type=number]{width:96px}
 #ghToken{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
 .photo-row{display:flex;gap:6px}.photo-row input{flex:1;min-width:0}
 
@@ -171,7 +180,8 @@ td input{max-width:160px}
         <div class="checks"><label><input type="checkbox" id="showPrices" /> Show prices on the website</label></div>
         <p class="hint warn" id="showPricesNote"></p>
       </div>
-      <table><thead><tr><th>Product</th><th>Price per cup</th></tr></thead><tbody id="priceRows"></tbody></table>
+      <p class="intro">Set each product's price per cup. If a flavour or sweetness costs something else, type its price in that box below the product. An empty box uses the product's price, shown in grey.</p>
+      <div id="priceRows"></div>
     </section>
 
     <section id="tab-publish" role="tabpanel" class="hidden">
@@ -280,6 +290,14 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add
 
 // ─── Data ───────────────────────────────────────────────────────────────────
 const tx = v => (v && typeof v === "object") ? { en: v.en || "", ar: v.ar || "" } : { en: v || "", ar: "" };
+const uid = pre => pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+// Every flavour x sweetness pairing of a product (a missing list counts as one blank choice).
+function combos(p) {
+  const fls = p.flavors.length ? p.flavors : [null], sws = p.sweetness.length ? p.sweetness : [null];
+  const out = [];
+  fls.forEach(f => sws.forEach(s => out.push({ f, s, key: `${f ? f.id : ""}|${s ? s.id : ""}` })));
+  return out;
+}
 function normalize(d) {
   d = d && typeof d === "object" ? d : {};
   const out = { updated: d.updated || "", settings: { currency: "USD", showPrices: false }, products: [], locations: [] };
@@ -292,9 +310,14 @@ function normalize(d) {
       price: p.price === "" || p.price == null || !isFinite(+p.price) ? null : +p.price,
       img: String(p.img || ""),
       name: tx(p.name), desc: tx(p.desc), tag: tx(p.tag), eyebrow: tx(p.eyebrow), flavorNote: tx(p.flavorNote),
-      flavors: (Array.isArray(p.flavors) ? p.flavors : []).map(f => ({ name: tx(f && f.name), img: String((f && f.img) || "") })),
-      sweetness: (Array.isArray(p.sweetness) ? p.sweetness : []).map(tx)
+      // Each flavour and sweetness choice has an id, so a pairing's price stays with it when the list is reordered.
+      flavors: (Array.isArray(p.flavors) ? p.flavors : []).map((f, i) => ({ id: String((f && f.id) || "f" + (i + 1)), name: tx(f && f.name), img: String((f && f.img) || "") })),
+      sweetness: (Array.isArray(p.sweetness) ? p.sweetness : []).map((s, i) => Object.assign({ id: String((s && s.id) || "s" + (i + 1)) }, tx(s))),
+      prices: {}
     });
+    const np = out.products[out.products.length - 1];
+    const valid = new Set(combos(np).map(c => c.key));
+    Object.keys(p.prices || {}).forEach(k => { const v = p.prices[k]; if (valid.has(k) && v !== "" && v != null && isFinite(+v) && +v >= 0) np.prices[k] = +v; });
   });
   (Array.isArray(d.locations) ? d.locations : []).forEach(l => {
     if (!l) return;
@@ -314,6 +337,8 @@ try { const d = JSON.parse(store.getItem(KEY_DRAFT) || "null"); data = d ? norma
 
 function comparable(d) { const c = clone(d); delete c.updated; return JSON.stringify(c); }
 function save() {
+  // Drop prices of pairings whose flavour or sweetness was removed.
+  data.products.forEach(p => { const ok = new Set(combos(p).map(c => c.key)); Object.keys(p.prices || (p.prices = {})).forEach(k => { if (!ok.has(k)) delete p.prices[k]; }); });
   store.setItem(KEY_DRAFT, JSON.stringify(data));
   const changed = comparable(data) !== comparable(PUBLISHED);
   const st = $("status");
@@ -414,7 +439,7 @@ function renderProducts() {
         ${pair("Description", "desc", p.desc, { area: true })}
         <div class="grid2">
           <label class="field"><span>Photo</span><span class="photo-row"><input type="text" list="imgList" data-path="img" value="${esc(p.img)}" /><button class="btn ghost small" type="button" data-upload="img">Upload</button></span><small>Pick one, or upload a new photo (needs the Publish key).</small></label>
-          <label class="field"><span>Price per cup (hidden on the site for now)</span><input type="number" min="0" step="0.01" data-price value="${p.price == null ? "" : p.price}" placeholder="Not set" /></label>
+          <label class="field"><span>Price per cup (hidden on the site for now)</span><input type="number" min="0" step="0.01" data-price value="${p.price == null ? "" : p.price}" placeholder="Not set" /><small>For a different price per flavour or sweetness, use the Prices tab.</small></label>
         </div>
         ${pair("Flavour line (when there are no flavour choices)", "flavorNote", p.flavorNote)}
         ${p.featured ? pair("Badge on the photo", "tag", p.tag) + pair("Small line above the name", "eyebrow", p.eyebrow) : ""}
@@ -466,9 +491,9 @@ $("productList").addEventListener("change", e => {
   } else if (e.target.dataset.path && /img$/.test(e.target.dataset.path)) { renderProducts(); }
 });
 $("productList").addEventListener("click", e => listClick(e, "products", renderProducts, (p, b) => {
-  if ("addFlavor" in b.dataset) p.flavors.push({ name: { en: "", ar: "" }, img: "" });
+  if ("addFlavor" in b.dataset) p.flavors.push({ id: uid("f"), name: { en: "", ar: "" }, img: "" });
   else if (b.dataset.delFlavor != null) p.flavors.splice(+b.dataset.delFlavor, 1);
-  else if ("addSweet" in b.dataset) p.sweetness.push({ en: "", ar: "" });
+  else if ("addSweet" in b.dataset) p.sweetness.push({ id: uid("s"), en: "", ar: "" });
   else if (b.dataset.delSweet != null) p.sweetness.splice(+b.dataset.delSweet, 1);
   else if (b.dataset.upload) { pickPhoto(p, b.dataset.upload); return false; }
   else return false;
@@ -476,7 +501,7 @@ $("productList").addEventListener("click", e => listClick(e, "products", renderP
 }));
 $("addProduct").addEventListener("click", () => {
   const id = "p-" + Date.now().toString(36);
-  data.products.push({ id, available: true, featured: false, price: null, img: "", name: { en: "", ar: "" }, desc: { en: "", ar: "" }, tag: { en: "", ar: "" }, eyebrow: { en: "", ar: "" }, flavorNote: { en: "", ar: "" }, flavors: [], sweetness: [{ en: "Light", ar: "خفيف" }, { en: "Normal", ar: "عادي" }] });
+  data.products.push({ id, available: true, featured: false, price: null, img: "", name: { en: "", ar: "" }, desc: { en: "", ar: "" }, tag: { en: "", ar: "" }, eyebrow: { en: "", ar: "" }, flavorNote: { en: "", ar: "" }, flavors: [], sweetness: [{ id: uid("s"), en: "Light", ar: "خفيف" }, { id: uid("s"), en: "Normal", ar: "عادي" }], prices: {} });
   open.products.add(id); save(); renderProducts();
   const last = $("productList").lastElementChild; last && last.scrollIntoView({ behavior: "smooth", block: "start" });
 });
@@ -620,9 +645,40 @@ function renderPrices() {
   $("currency").value = data.settings.currency;
   $("showPrices").checked = data.settings.showPrices;
   $("showPricesNote").textContent = data.settings.showPrices ? "Prices will show on the menu, in the cart and in the WhatsApp message once you publish." : "Prices are saved for your records and stay off the website.";
-  $("priceRows").innerHTML = data.products.some(p => !p.archived) ? data.products.map((p, i) => p.archived ? "" : `<tr><td>${esc(p.name.en || "New product")}${p.available ? "" : " <span class=\"pill\">Hidden</span>"}</td><td><input type="number" min="0" step="0.01" data-i="${i}" value="${p.price == null ? "" : p.price}" placeholder="Not set" aria-label="Price of ${esc(p.name.en)}" /></td></tr>`).join("") : `<tr><td colspan="2">No products yet.</td></tr>`;
+  const fmt = n => n == null ? "Not set" : String(n);
+  const nm = o => o ? (o.name ? o.name.en || o.name.ar : o.en || o.ar) || "(no name)" : "";
+  const rows = data.products.map((p, i) => {
+    if (p.archived) return "";
+    const cs = combos(p);
+    const grid = cs.length > 1 || cs[0].f || cs[0].s ? (() => {
+      const fls = p.flavors.length ? p.flavors : [null], sws = p.sweetness.length ? p.sweetness : [null];
+      const head = `<tr><th></th>${sws.map(sw => `<th>${esc(nm(sw) || "Price")}</th>`).join("")}</tr>`;
+      const body = fls.map(f => `<tr><th>${esc(nm(f) || "Each cup")}</th>${sws.map(sw => {
+        const key = `${f ? f.id : ""}|${sw ? sw.id : ""}`, v = p.prices[key];
+        const label = [nm(f), nm(sw)].filter(Boolean).join(", ");
+        return `<td><input type="number" min="0" step="0.01" data-i="${i}" data-key="${esc(key)}" value="${v == null ? "" : v}" placeholder="${esc(fmt(p.price))}" aria-label="Price of ${esc(p.name.en)}, ${esc(label)}" /></td>`;
+      }).join("")}</tr>`).join("");
+      return `<table class="combo"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    })() : "";
+    return `<div class="price-card">
+      <div class="price-main"><b>${esc(p.name.en || p.name.ar || "New product")}</b>${p.available ? "" : ' <span class="pill">Hidden</span>'}
+        <label>Price per cup <input type="number" min="0" step="0.01" data-i="${i}" value="${p.price == null ? "" : p.price}" placeholder="Not set" aria-label="Price of ${esc(p.name.en)}" /></label></div>
+      ${grid}
+    </div>`;
+  }).join("");
+  $("priceRows").innerHTML = rows || "<p>No products yet.</p>";
 }
-$("priceRows").addEventListener("input", e => { const i = e.target.dataset.i; if (i == null) return; data.products[+i].price = e.target.value === "" ? null : Math.max(0, +e.target.value); save(); });
+$("priceRows").addEventListener("input", e => {
+  const i = e.target.dataset.i; if (i == null) return;
+  const p = data.products[+i], v = e.target.value === "" ? null : Math.max(0, +e.target.value), key = e.target.dataset.key;
+  if (key != null) { if (v == null) delete p.prices[key]; else p.prices[key] = v; }
+  else {
+    p.price = v;
+    // Empty pairing boxes show the product's price in grey.
+    $("priceRows").querySelectorAll(`input[data-i="${i}"][data-key]`).forEach(x => x.placeholder = v == null ? "Not set" : String(v));
+  }
+  save();
+});
 $("currency").addEventListener("change", e => { data.settings.currency = e.target.value; save(); });
 $("showPrices").addEventListener("change", e => {
   if (e.target.checked && data.products.some(p => p.available && p.price == null)) toast("Some products on the menu have no price yet");

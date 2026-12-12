@@ -692,8 +692,10 @@ if (IS_PREVIEW) {
 (DATA.products || []).forEach(p => {
   if (!p) return;
   const has = v => v && (typeof v === "string" ? v.trim() : ((v.en || "").trim() || (v.ar || "").trim()));
-  p.flavors = (Array.isArray(p.flavors) ? p.flavors : []).filter(f => f && has(f.name));
-  p.sweetness = (Array.isArray(p.sweetness) ? p.sweetness : []).filter(has);
+  // Ids as the admin gives them (f1, f2… / s1, s2… when missing), set before
+  // skipping rows, so each pairing finds its price.
+  p.flavors = (Array.isArray(p.flavors) ? p.flavors : []).map((f, i) => f && Object.assign({}, f, { id: f.id || "f" + (i + 1) })).filter(f => f && has(f.name));
+  p.sweetness = (Array.isArray(p.sweetness) ? p.sweetness : []).map((v, i) => v && (typeof v === "string" ? { en: v, ar: v, id: "s" + (i + 1) } : Object.assign({}, v, { id: v.id || "s" + (i + 1) }))).filter(has);
 });
 const SETTINGS = Object.assign({ currency: "USD", showPrices: false }, DATA.settings || {});
 
@@ -884,7 +886,7 @@ function getProducts() { return Array.isArray(DATA.products) ? DATA.products : [
 function priceOf(p) { const n = p && p.price !== "" && p.price != null ? Number(p.price) : NaN; return isFinite(n) && n > 0 ? n : null; }
 function fmtPrice(n) {
   const cur = SETTINGS.currency || "USD";
-  if (cur === "USD") return "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  if (cur === "USD") return "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", Number.isInteger(Math.round(n * 100) / 100) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return Math.round(n).toLocaleString("en-US") + " " + cur;
 }
 const SHOW_PRICES = SETTINGS.showPrices === true;
@@ -919,7 +921,15 @@ function svgCheck() { return `<svg viewBox="0 0 24 24" width="16" height="16" fi
 function svgStar() { return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L21.5 9.3l-4.9 4.6 1.24 6.8L12 17.6 6.16 20.7 7.4 13.9 2.5 9.3l6.6-1.04L12 2z"/></svg>`; }
 const QTY_MAX = 50;
 function stpr(name) { return `<div class="stepper" role="group" aria-label="${esc(T("qtyOf", { name }))}"><button type="button" class="dec" aria-label="${esc(T("less"))}" disabled>-</button><span class="qval" aria-live="polite">1</span><button type="button" class="inc" aria-label="${esc(T("more"))}">+</button></div>`; }
-function priceTag(p) { const n = priceOf(p); return SHOW_PRICES && n ? `<span class="price-tag">${esc(fmtPrice(n))}</span>` : ""; }
+// A flavour + sweetness pairing can have its own price (set in the admin);
+// when it has none, the product's price is used.
+function comboPrice(p, f, sw) {
+  const v = p && p.prices ? p.prices[`${(f && f.id) || ""}|${(sw && sw.id) || ""}`] : null;
+  const n = v === "" || v == null ? NaN : Number(v);
+  return isFinite(n) && n > 0 ? n : priceOf(p);
+}
+function firstCombo(p) { const fls = p.flavors || [], sws = p.sweetness || []; return comboPrice(p, fls[0] || null, sws[0] || null); }
+function priceTag(p) { const n = firstCombo(p); return SHOW_PRICES && n ? `<span class="price-tag" data-price-tag>${esc(fmtPrice(n))}</span>` : ""; }
 
 function buildOpts(p) {
   let html = "";
@@ -1009,12 +1019,18 @@ function attachCardListeners() {
     const dec = card.querySelector(".dec"), inc = card.querySelector(".inc");
     const addBtn = card.querySelector(".add-btn");
     const setQty = n => { n = Math.min(QTY_MAX, Math.max(1, n)); qv.textContent = n; dec.disabled = n <= 1; inc.disabled = n >= QTY_MAX; };
+    // The chosen flavour and sweetness (a group with no active chip falls back to its first one).
+    const pick = name => card.querySelector(`.opt[data-opt="${name}"] .chip.active`) || card.querySelector(`.opt[data-opt="${name}"] .chip`);
+    const pickF = () => { const fls = p.flavors || [], c = pick("flavor"); return c ? fls[+c.dataset.i] : (fls.length === 1 ? fls[0] : null); };
+    const pickS = () => { const c = pick("sweetness"); return c ? (p.sweetness || [])[+c.dataset.i] : null; };
 
     card.querySelectorAll(".opt").forEach(opt => {
       opt.querySelectorAll(".chip").forEach(chip => {
         chip.addEventListener("click", () => {
           opt.querySelectorAll(".chip").forEach(c => { c.classList.remove("active"); c.setAttribute("aria-pressed", "false"); });
           chip.classList.add("active"); chip.setAttribute("aria-pressed", "true");
+          const tag = card.querySelector("[data-price-tag]");
+          if (tag) { const n = comboPrice(p, pickF(), pickS()); tag.textContent = n ? fmtPrice(n) : ""; }
           if (opt.dataset.opt === "flavor" && img && chip.dataset.img) {
             img.classList.add("swapping");
             setTimeout(() => { img.onload = () => img.classList.remove("swapping"); setPictureSrc(img, chip.dataset.img); setTimeout(() => img.classList.remove("swapping"), 400); }, 180);
@@ -1027,16 +1043,11 @@ function attachCardListeners() {
     dec.addEventListener("click", () => setQty(+qv.textContent - 1));
 
     addBtn.addEventListener("click", () => {
-      // If a group somehow has no selected chip, fall back to its first chip.
-      const pick = name => card.querySelector(`.opt[data-opt="${name}"] .chip.active`) || card.querySelector(`.opt[data-opt="${name}"] .chip`);
-      const af = pick("flavor"), sw = pick("sweetness");
-      const fls = p.flavors || [], sws = p.sweetness || [];
-      const f = af ? fls[+af.dataset.i] : (fls.length === 1 ? fls[0] : null);
+      const f = pickF(), sweetness = pickS();
       const flavor = f ? f.name : (p.flavorNote && LT(p.flavorNote) ? p.flavorNote : null);
-      const sweetness = sw ? sws[+sw.dataset.i] : null;
       const qty = +qv.textContent || 1;
       const imgSrc = (f && f.img) || p.img || "";
-      addToCart({ pid: p.id, product: p.name, flavor, sweetness, qty, img: imgSrc, price: priceOf(p) });
+      addToCart({ pid: p.id, product: p.name, flavor, sweetness, fid: f ? f.id : "", sid: sweetness ? sweetness.id : "", qty, img: imgSrc, price: comboPrice(p, f, sweetness) });
       setQty(1);
       addBtn.textContent = T("added"); addBtn.classList.add("added");
       setTimeout(() => { addBtn.textContent = T("addToCart"); addBtn.classList.remove("added"); }, 1400);
@@ -1051,7 +1062,7 @@ let cart = readJSON(STORE_CART, []);
 if (!Array.isArray(cart)) cart = [];
 cart = cart.filter(i => i && i.product && +i.qty > 0).map(i => Object.assign({}, i, { product: asText(i.product), flavor: asText(i.flavor || null), sweetness: asText(i.sweetness || null), qty: Math.min(QTY_MAX, +i.qty) }));
 // Prices always come from the current data, never from a saved cart.
-cart.forEach(i => { const p = getProducts().find(x => x.id === i.pid); i.price = p ? priceOf(p) : null; });
+cart.forEach(i => { const p = getProducts().find(x => x.id === i.pid); i.price = p ? comboPrice(p, (p.flavors || []).find(x => x.id && x.id === i.fid), (p.sweetness || []).find(x => x.id && x.id === i.sid)) : null; });
 let lastSent = null; // shown after the order is handed to WhatsApp
 
 const cartEl = document.getElementById("cart");
