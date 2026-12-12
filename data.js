@@ -3,16 +3,16 @@
 window.MS_DATA = {
   "updated": "2026-12-12",
   "settings": {
-    "currency": "LBP",
-    "showPrices": true
+    "currency": "USD",
+    "showPrices": false
   },
   "products": [
     {
       "id": "velvet-duo",
       "available": true,
-      "featured": false,
+      "featured": true,
       "archived": false,
-      "price": 200000,
+      "price": null,
       "img": "assets/velvet-duo.jpeg",
       "name": {
         "en": "Velvet Duo",
@@ -34,15 +34,7 @@ window.MS_DATA = {
         "en": "Custard + Strawberry Jello",
         "ar": "كاسترد + جيلو فراولة"
       },
-      "flavors": [
-        {
-          "name": {
-            "en": "",
-            "ar": ""
-          },
-          "img": ""
-        }
-      ],
+      "flavors": [],
       "sweetness": [
         {
           "en": "Light",
@@ -56,14 +48,14 @@ window.MS_DATA = {
     },
     {
       "id": "jello",
-      "available": false,
-      "featured": true,
+      "available": true,
+      "featured": false,
       "archived": false,
-      "price": 0,
+      "price": null,
       "img": "assets/jello-strawberry.jpeg",
       "name": {
-        "en": "Jello strawberry",
-        "ar": "جيلو فراولة"
+        "en": "Jello",
+        "ar": "جيلو"
       },
       "desc": {
         "en": "Wobbly, jewel-bright and refreshing - set by hand in our signature strawberry.",
@@ -144,45 +136,6 @@ window.MS_DATA = {
           "img": "assets/custard-chocolate.jpeg"
         }
       ],
-      "sweetness": [
-        {
-          "en": "Light",
-          "ar": "خفيف"
-        },
-        {
-          "en": "Normal",
-          "ar": "عادي"
-        }
-      ]
-    },
-    {
-      "id": "p-mxktckk4",
-      "available": true,
-      "featured": false,
-      "archived": false,
-      "price": null,
-      "img": "",
-      "name": {
-        "en": "",
-        "ar": ""
-      },
-      "desc": {
-        "en": "",
-        "ar": ""
-      },
-      "tag": {
-        "en": "",
-        "ar": ""
-      },
-      "eyebrow": {
-        "en": "",
-        "ar": ""
-      },
-      "flavorNote": {
-        "en": "",
-        "ar": ""
-      },
-      "flavors": [],
       "sweetness": [
         {
           "en": "Light",
@@ -278,7 +231,7 @@ window.MS_DATA = {
     },
     {
       "id": "jeddayel-market",
-      "available": false,
+      "available": true,
       "archived": false,
       "name": {
         "en": "Jeddayel Market",
@@ -296,6 +249,5 @@ window.MS_DATA = {
       "lat": 34.149,
       "lng": 35.725
     }
-  ],
-  "published": "2026-12-12T20:51:27.981Z"
+  ]
 };
