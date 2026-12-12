@@ -672,11 +672,16 @@ async function gh(method, path, body, key) {
     });
   } catch (e) { const err = new Error("net"); err.why = "Couldn't reach GitHub. Check the internet connection and try again."; throw err; }
   if (r.ok) return r.status === 204 ? null : r.json();
+  let said = ""; try { said = String((await r.json()).message || ""); } catch (e) {}
   const err = new Error(String(r.status)); err.status = r.status;
+  const writing = method !== "GET";
   err.why = r.status === 401 ? "GitHub didn't accept the key. It may be mistyped or expired: make a new one and connect again."
-    : (r.status === 403 || r.status === 404) ? "The key can't change the MommysSpoon site. Check that it's for the MommysSpoon repository with Contents set to Read and write."
+    : (r.status === 403 || r.status === 404) && writing ? "GitHub says this key can read the site but not change it. On GitHub, edit the key: Repository access must be Only select repositories with MommysSpoon, and Contents must be Read and write. Save it there, then press Publish again here. No need to paste it again."
+    : (r.status === 403 || r.status === 404) ? "GitHub says this key can't open the MommysSpoon repository. Edit the key on GitHub so Repository access is Only select repositories with MommysSpoon."
     : r.status === 409 || r.status === 422 ? "The site changed at the same moment. Press Publish again."
-    : `GitHub answered with an error (${r.status}). Try again in a minute.`;
+    : "GitHub answered with an error. Try again in a minute.";
+  if (said) err.why += ` (GitHub: "${said.slice(0, 160)}", code ${r.status})`;
+  else err.why += ` (code ${r.status})`;
   throw err;
 }
 // Writes one file to the branch the website is served from.
@@ -690,11 +695,10 @@ $("ghConnect").addEventListener("click", async () => {
   if (!key) { hint.className = "hint warn"; hint.textContent = "Paste the key first."; return; }
   hint.className = "hint"; hint.textContent = "Checking the key with GitHub…";
   try {
-    const repo = await gh("GET", "", null, key);
+    await gh("GET", "", null, key);
     await gh("GET", `/contents/data.js?ref=${GH.branch}`, null, key);
-    if (repo.permissions && repo.permissions.push === false) throw Object.assign(new Error("ro"), { why: "This key can only read. Set Contents to Read and write." });
     store.setItem(KEY_GH, key); $("ghToken").value = ""; hint.textContent = "";
-    ghShow(); $("ghHint").className = "hint ok"; $("ghHint").textContent = "Connected. Publishing now takes one click.";
+    ghShow(); $("ghHint").className = "hint ok"; $("ghHint").textContent = "Connected. GitHub checks the write permission the first time you press Publish.";
   } catch (e) { hint.className = "hint bad"; hint.textContent = e.why || "That key didn't work."; }
 });
 $("ghForget").addEventListener("click", () => {
