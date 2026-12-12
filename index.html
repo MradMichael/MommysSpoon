@@ -162,7 +162,12 @@ section{position:relative}
 .loc-grid{display:grid;grid-template-columns:1fr 380px;gap:34px;align-items:stretch}
 #lebanon-map{height:540px;border-radius:var(--r-lg);box-shadow:var(--shadow-md);z-index:1;background:#e8e2d6}
 .leaflet-container{font-family:var(--sans)}
-.map-pin{width:28px;height:28px;background:var(--pink);border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.map-pin{width:30px;height:30px;background:var(--pink);border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.28);display:grid;place-items:center;transition:transform .2s ease}
+.map-pin span{transform:rotate(45deg);color:#fff;font:700 12px/1 var(--sans)}
+.map-pin.on{background:var(--pink-deep);transform:rotate(-45deg) scale(1.18)}
+.map-hint{position:absolute;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(40,28,22,.45);color:#fff;font:600 15px/1.3 var(--sans);text-align:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s ease;border-radius:inherit}
+.map-hint.show{opacity:1}
+.loc-num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--pink);color:#fff;font:700 11px/1 var(--sans);margin-inline-end:6px;vertical-align:1px}
 .loc-list{display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:540px;padding-right:4px}
 .loc-item{background:var(--white);border-radius:var(--r-md);padding:20px 22px;cursor:pointer;box-shadow:var(--shadow-sm);border:1.6px solid transparent;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 .loc-item:hover{transform:translateX(4px);box-shadow:var(--shadow-md);border-color:var(--pink-soft)}
@@ -766,6 +771,7 @@ const T_STR = {
     waHi: "Hi Mommy's Spoon!", waSubject: "Subject", waPhone: "Phone", waTotal: "Total",
     contactToast: "WhatsApp opened. Press send there.",
     locAria: "Show {name} on the map", directions: "Get directions", dirSr: " to {name} (opens Google Maps)",
+    mapTwo: "Use two fingers to move the map", mapCtrl: "Use ctrl + scroll to zoom the map",
     mapFail: "The map couldn't load right now. Use <b>Get directions</b> on any store to open it in Google Maps.",
     noLocations: "Store list coming soon.",
     obTitle: "View your order", obItems1: "1 item", obItemsN: "{n} items", obGo: "Send",
@@ -792,6 +798,7 @@ const T_STR = {
     waHi: "مرحباً Mommy's Spoon!", waSubject: "الموضوع", waPhone: "الهاتف", waTotal: "المجموع",
     contactToast: "فُتح واتساب. اضغط إرسال هناك.",
     locAria: "اعرض {name} على الخريطة", directions: "الاتجاهات", dirSr: " إلى {name} (يفتح خرائط Google)",
+    mapTwo: "استعمل إصبعين لتحريك الخريطة", mapCtrl: "استعمل ctrl مع التمرير لتكبير الخريطة",
     mapFail: "تعذّر تحميل الخريطة الآن. اضغط <b>الاتجاهات</b> على أي متجر لفتحه في خرائط Google.",
     noLocations: "قائمة المتاجر قريباً.",
     obTitle: "عرض طلبك", obItems1: "قطعة واحدة", obItemsN: "{n} قطع", obGo: "إرسال",
@@ -1350,10 +1357,10 @@ function renderLocations() {
     card.setAttribute("role", "button");
     card.setAttribute("aria-label", T("locAria", { name }));
     const url = safeUrl(loc.mapsUrl) || (hasCoords(loc) ? `https://www.google.com/maps/search/?api=1&query=${+loc.lat},${+loc.lng}` : "");
-    card.innerHTML = `<div class="loc-area">${esc(LT(loc.area))}</div><h4>${esc(name)}</h4><p>${esc(LT(loc.note))}</p>${url ? `<a class="loc-dir" href="${esc(url)}" target="_blank" rel="noopener">${pinSvg}${esc(T("directions"))}<span class="sr-only">${esc(T("dirSr", { name }))}</span></a>` : ""}`;
+    card.innerHTML = `<div class="loc-area">${esc(LT(loc.area))}</div><h4>${hasCoords(loc) ? `<span class="loc-num" aria-hidden="true">${pinNo(i)}</span>` : ""}${esc(name)}</h4><p>${esc(LT(loc.note))}</p>${url ? `<a class="loc-dir" href="${esc(url)}" target="_blank" rel="noopener">${pinSvg}${esc(T("directions"))}<span class="sr-only">${esc(T("dirSr", { name }))}</span></a>` : ""}`;
     const focusLoc = () => {
       locCards.forEach(c => c.classList.remove("active")); card.classList.add("active");
-      if (map && markers[i]) { map.flyTo(markers[i].getLatLng(), 14, { duration: .8 }); markers[i].openPopup(); }
+      if (map && markers[i]) { map.flyTo(markers[i].options.home, 15, { duration: .8 }); map.once("moveend", () => markers[i].openPopup()); setActivePin(i); }
       else document.getElementById("lebanon-map").scrollIntoView({ behavior: "smooth", block: "center" });
     };
     card.addEventListener("click", e => { if (e.target.closest(".loc-dir")) return; focusLoc(); });
@@ -1365,23 +1372,84 @@ function renderLocations() {
 function popupHtml(loc) { return `<b style="font-family:var(--serif)">${esc(LT(loc.name))}</b><br><span style="color:#765E50">${esc(LT(loc.note))}</span>`; }
 function refreshMapPopups() { const locs = getLocations(); markers.forEach((m, i) => { if (m && locs[i]) m.setPopupContent(popupHtml(locs[i])); }); }
 
+// Pin numbers match the numbers on the store cards (only stores with a pin are counted).
+function pinNo(i) { const locs = getLocations(); let n = 0; for (let j = 0; j <= i; j++) if (hasCoords(locs[j])) n++; return n; }
+function setActivePin(i) { markers.forEach((m, j) => { if (m && m._icon) m._icon.querySelector(".map-pin").classList.toggle("on", j === i); }); }
+
+// Pins closer than ~34px on screen are fanned out in a small circle around
+// their middle, so none hides another. Re-run after each zoom; the real spot
+// is kept in options.home.
+function spreadPins() {
+  if (!map) return;
+  const real = markers.filter(Boolean), Lf = window.L, GAP = 34;
+  const pts = real.map(m => map.latLngToLayerPoint(m.options.home));
+  const group = real.map(() => -1); let g = 0;
+  for (let i = 0; i < real.length; i++) {
+    if (group[i] >= 0) continue;
+    group[i] = g; const stack = [i];
+    while (stack.length) { const k = stack.pop(); for (let j = 0; j < real.length; j++) if (group[j] < 0 && pts[k].distanceTo(pts[j]) < GAP) { group[j] = g; stack.push(j); } }
+    g++;
+  }
+  for (let c = 0; c < g; c++) {
+    const idx = group.map((x, i) => x === c ? i : -1).filter(i => i >= 0);
+    if (idx.length === 1) { real[idx[0]].setLatLng(real[idx[0]].options.home); continue; }
+    const mid = idx.reduce((p, i) => p.add(pts[i]), Lf.point(0, 0)).divideBy(idx.length);
+    const r = Math.max(GAP * .75, GAP * idx.length / (2 * Math.PI) * 1.15);
+    idx.forEach((i, n) => {
+      const ang = -Math.PI / 2 + (2 * Math.PI * n) / idx.length;
+      real[i].setLatLng(map.layerPointToLatLng(mid.add(Lf.point(Math.cos(ang) * r, Math.sin(ang) * r))));
+    });
+  }
+}
+
+// A short note over the map when one finger (phone) or a plain scroll (computer)
+// reaches it, so it's clear how to move it. Two fingers pan and zoom it.
+function mapHints(el) {
+  const hint = document.createElement("div");
+  hint.className = "map-hint"; hint.setAttribute("aria-hidden", "true");
+  el.appendChild(hint);
+  let t;
+  const show = key => { hint.textContent = T(key); hint.classList.add("show"); clearTimeout(t); t = setTimeout(() => hint.classList.remove("show"), 1400); };
+  const hide = () => { clearTimeout(t); hint.classList.remove("show"); };
+  el.addEventListener("touchmove", e => { if (e.touches.length === 1) show("mapTwo"); else hide(); }, { passive: true });
+  el.addEventListener("touchstart", e => { if (e.touches.length > 1) hide(); }, { passive: true });
+  el.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) show("mapCtrl"); else hide(); }, { passive: true });
+}
+
 function initMap() {
   if (typeof window.L === "undefined" || !window.L.map) return mapFailed();
   const Lf = window.L;
   const el = document.getElementById("lebanon-map");
-  map = Lf.map(el, { scrollWheelZoom: false, dragging: !Lf.Browser.mobile, tap: false }).setView([34.20, 35.88], 10);
-  Lf.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 19 }).addTo(map);
-  const icon = Lf.divIcon({ className: "", html: '<div class="map-pin"></div>', iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26] });
+  const phone = Lf.Browser.mobile;
+  // Phones: one finger scrolls the page, two fingers move and zoom the map.
+  // Computers: drag to move; ctrl + scroll (or the + and - buttons) to zoom.
+  map = Lf.map(el, { scrollWheelZoom: false, dragging: !phone, touchZoom: true, tap: false, zoomSnap: .5 }).setView([34.20, 35.88], 10);
+  Lf.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
+    subdomains: "abcd", maxZoom: 19
+  }).addTo(map);
+  let lastZoom = 0;
+  el.addEventListener("wheel", e => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    const now = Date.now(); if (now - lastZoom < 220 || !e.deltaY) return; lastZoom = now;
+    map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() + (e.deltaY < 0 ? .5 : -.5));
+  }, { passive: false });
+  mapHints(el);
   const locs = getLocations();
   markers = locs.map((loc, i) => {
     if (!hasCoords(loc)) return null;
-    return Lf.marker([+loc.lat, +loc.lng], { icon, title: LT(loc.name), alt: LT(loc.name) }).addTo(map)
+    const icon = Lf.divIcon({ className: "", html: `<div class="map-pin"><span>${pinNo(i)}</span></div>`, iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28] });
+    const home = Lf.latLng(+loc.lat, +loc.lng);
+    return Lf.marker(home, { icon, home, title: LT(loc.name), alt: LT(loc.name), riseOnHover: true }).addTo(map)
       .bindPopup(popupHtml(loc))
-      .on("click", () => { locCards.forEach(c => c.classList.remove("active")); if (locCards[i]) locCards[i].classList.add("active"); });
+      .on("click", () => { locCards.forEach(c => c.classList.remove("active")); if (locCards[i]) locCards[i].classList.add("active"); setActivePin(i); });
   });
   const real = markers.filter(Boolean);
-  if (real.length > 1) map.fitBounds(Lf.featureGroup(real).getBounds(), { padding: [50, 50], maxZoom: 12 });
-  else if (real.length === 1) map.setView(real[0].getLatLng(), 13);
+  map.on("zoomend", spreadPins);
+  if (real.length > 1) map.fitBounds(Lf.latLngBounds(real.map(m => m.options.home)), { padding: [50, 50], maxZoom: 13 });
+  else if (real.length === 1) map.setView(real[0].options.home, 13);
+  spreadPins();
 }
 function mapFailed() {
   const el = document.getElementById("lebanon-map");

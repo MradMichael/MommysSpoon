@@ -85,12 +85,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
 .sub h4{font-size:13px;font-weight:700;color:var(--brown);margin-bottom:4px;font-family:var(--sans)}
 .sub p{font-size:12.5px;color:var(--brown-soft);margin-bottom:8px}
 .row{display:grid;gap:8px;align-items:center;margin-bottom:8px}
-.row.fl{grid-template-columns:1fr 1fr 1.2fr auto}
+.row.fl{grid-template-columns:1fr 1fr 1.2fr auto auto}
 .row.sw{grid-template-columns:1fr 1fr auto}
 .coords{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
 .hint{font-size:12.5px;margin-top:6px;min-height:18px}
 .hint.ok{color:var(--ok)}
 .hint.warn{color:#9A6B12}
+.hint.bad{color:#B3261E}
+#ghToken{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
+.photo-row{display:flex;gap:6px}.photo-row input{flex:1;min-width:0}
 
 table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:14.5px}
@@ -173,12 +176,38 @@ td input{max-width:160px}
 
     <section id="tab-publish" role="tabpanel" class="hidden">
       <div class="panel-head"><h2>Publish</h2></div>
+      <div class="card" id="ghCard">
+        <h3>Publish in one click</h3>
+        <div id="ghReady" class="hidden">
+          <p>Check your changes with <b>Preview on site</b> (top right), then publish. The website updates about a minute later.</p>
+          <div class="btns">
+            <button class="btn" type="button" id="ghPublish">Publish to the website</button>
+            <button class="btn ghost small" type="button" id="ghForget">Forget the key on this device</button>
+          </div>
+          <p class="hint" id="ghHint"></p>
+        </div>
+        <div id="ghSetup">
+          <p>One-time setup on this device: make a GitHub key that can only change the MommysSpoon site, and paste it here.</p>
+          <ol>
+            <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new fine-grained token page</a>, signed in as MradMichael.</li>
+            <li><b>Token name:</b> Mommy's Spoon admin. <b>Expiration:</b> pick a date, for example a year from now.</li>
+            <li><b>Repository access:</b> choose <b>Only select repositories</b> and pick <b>MommysSpoon</b>.</li>
+            <li><b>Permissions:</b> under Repository permissions, set <b>Contents</b> to <b>Read and write</b>. Leave everything else as it is.</li>
+            <li>Press <b>Generate token</b>, copy it, paste it below and press <b>Connect</b>.</li>
+          </ol>
+          <p>The key stays in this browser only. Don't send it to anyone. When it expires, make a new one the same way.</p>
+          <div class="btns">
+            <input type="password" id="ghToken" placeholder="Paste the key (starts with github_pat_)" autocomplete="off" spellcheck="false" style="flex:1;min-width:220px" aria-label="GitHub key" />
+            <button class="btn" type="button" id="ghConnect">Connect</button>
+          </div>
+          <p class="hint" id="ghSetupHint"></p>
+        </div>
+      </div>
       <div class="card">
-        <h3>Put your changes on the website</h3>
+        <h3>Or publish by hand</h3>
         <ol>
-          <li>Check them first with <b>Preview on site</b> (top right).</li>
           <li>Press <b>Download data.js</b>.</li>
-          <li>Where the site is hosted, replace the old data.js with the new one. Leave index.html as it is.</li>
+          <li>On GitHub, in the MommysSpoon repository, replace the old data.js with the new one. Leave index.html as it is.</li>
         </ol>
         <div class="btns">
           <button class="btn" type="button" id="downloadBtn">Download data.js</button>
@@ -192,6 +221,7 @@ td input{max-width:160px}
         <p>Use this to continue editing on another computer: load the data.js that's on the site now.</p>
         <div class="btns">
           <label class="btn ghost" for="importFile" style="cursor:pointer">Choose data.js</label>
+          <input type="file" id="photoFile" accept="image/*" class="hidden" />
           <input type="file" id="importFile" accept=".js,.json,text/javascript,application/json" class="hidden" />
         </div>
         <textarea id="importText" placeholder="Or paste the code of data.js here" style="margin-top:12px"></textarea>
@@ -276,7 +306,7 @@ function normalize(d) {
   });
   return out;
 }
-const PUBLISHED = normalize(window.MS_DATA);
+let PUBLISHED = normalize(window.MS_DATA);
 let data;
 try { const d = JSON.parse(store.getItem(KEY_DRAFT) || "null"); data = d ? normalize(d) : clone(PUBLISHED); } catch (e) { data = clone(PUBLISHED); }
 
@@ -348,7 +378,10 @@ function setPath(obj, path, val) {
   for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
   o[parts[parts.length - 1]] = val;
 }
-function imgOptions() { return `<datalist id="imgList">${IMAGES.map(i => `<option value="${i}"></option>`).join("")}</datalist>`; }
+function imgOptions() {
+  const used = data.products.flatMap(p => [p.img, ...p.flavors.map(f => f.img)]).filter(Boolean);
+  return `<datalist id="imgList">${[...new Set([...IMAGES, ...used])].map(i => `<option value="${esc(i)}"></option>`).join("")}</datalist>`;
+}
 const open = { products: new Set(), locations: new Set() };
 
 // ─── Products ───────────────────────────────────────────────────────────────
@@ -378,7 +411,7 @@ function renderProducts() {
         ${pair("Name", "name", p.name)}
         ${pair("Description", "desc", p.desc, { area: true })}
         <div class="grid2">
-          <label class="field"><span>Photo</span><input type="text" list="imgList" data-path="img" value="${esc(p.img)}" /><small>Pick one or type the path of a photo you uploaded with the site.</small></label>
+          <label class="field"><span>Photo</span><span class="photo-row"><input type="text" list="imgList" data-path="img" value="${esc(p.img)}" /><button class="btn ghost small" type="button" data-upload="img">Upload</button></span><small>Pick one, or upload a new photo (needs the Publish key).</small></label>
           <label class="field"><span>Price per cup (hidden on the site for now)</span><input type="number" min="0" step="0.01" data-price value="${p.price == null ? "" : p.price}" placeholder="Not set" /></label>
         </div>
         ${pair("Flavour line (when there are no flavour choices)", "flavorNote", p.flavorNote)}
@@ -390,6 +423,7 @@ function renderProducts() {
             <input type="text" data-path="flavors.${fi}.name.en" value="${esc(f.name.en)}" placeholder="English" aria-label="Flavour ${fi + 1} in English" />
             <input type="text" dir="rtl" lang="ar" data-path="flavors.${fi}.name.ar" value="${esc(f.name.ar)}" placeholder="عربي" aria-label="Flavour ${fi + 1} in Arabic" />
             <input type="text" class="img-in" list="imgList" data-path="flavors.${fi}.img" value="${esc(f.img)}" placeholder="Photo (optional)" aria-label="Flavour ${fi + 1} photo" />
+            <button class="icon-btn" type="button" data-upload="flavors.${fi}.img" aria-label="Upload a photo for flavour ${fi + 1}" title="Upload a photo">⤒</button>
             <button class="icon-btn" type="button" data-del-flavor="${fi}" aria-label="Remove flavour ${fi + 1}">✕</button>
           </div>`).join("")}
           <button class="btn ghost small" type="button" data-add-flavor>+ Add flavour</button>
@@ -434,6 +468,7 @@ $("productList").addEventListener("click", e => listClick(e, "products", renderP
   else if (b.dataset.delFlavor != null) p.flavors.splice(+b.dataset.delFlavor, 1);
   else if ("addSweet" in b.dataset) p.sweetness.push({ en: "", ar: "" });
   else if (b.dataset.delSweet != null) p.sweetness.splice(+b.dataset.delSweet, 1);
+  else if (b.dataset.upload) { pickPhoto(p, b.dataset.upload); return false; }
   else return false;
   return true;
 }));
@@ -616,6 +651,105 @@ $("copyBtn").addEventListener("click", async () => {
 });
 $("showCodeBtn").addEventListener("click", () => { const t = $("codeOut"); t.classList.toggle("hidden"); if (!t.classList.contains("hidden")) t.value = buildFile(); });
 
+// ─── One-click publish through GitHub ───────────────────────────────────────
+// The key is a fine-grained GitHub token limited to this one repository with
+// Contents read and write. It's kept in this browser only.
+const GH = { repo: "MradMichael/MommysSpoon", branch: "master", api: "https://api.github.com" };
+const KEY_GH = "mommys_spoon_gh_key";
+const ghKey = () => store.getItem(KEY_GH) || "";
+function ghShow() {
+  const on = !!ghKey();
+  $("ghReady").classList.toggle("hidden", !on); $("ghSetup").classList.toggle("hidden", on);
+}
+function b64(text) { return btoa(unescape(encodeURIComponent(text))); } // UTF-8 safe (Arabic text)
+async function gh(method, path, body, key) {
+  let r;
+  try {
+    r = await fetch(`${GH.api}/repos/${GH.repo}${path}`, {
+      method, cache: "no-store",
+      headers: Object.assign({ "Accept": "application/vnd.github+json", "Authorization": "Bearer " + (key || ghKey()), "X-GitHub-Api-Version": "2022-11-28" }, body ? { "Content-Type": "application/json" } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (e) { const err = new Error("net"); err.why = "Couldn't reach GitHub. Check the internet connection and try again."; throw err; }
+  if (r.ok) return r.status === 204 ? null : r.json();
+  const err = new Error(String(r.status)); err.status = r.status;
+  err.why = r.status === 401 ? "GitHub didn't accept the key. It may be mistyped or expired: make a new one and connect again."
+    : (r.status === 403 || r.status === 404) ? "The key can't change the MommysSpoon site. Check that it's for the MommysSpoon repository with Contents set to Read and write."
+    : r.status === 409 || r.status === 422 ? "The site changed at the same moment. Press Publish again."
+    : `GitHub answered with an error (${r.status}). Try again in a minute.`;
+  throw err;
+}
+// Writes one file to the branch the website is served from.
+async function ghPut(path, base64, message) {
+  let sha;
+  try { sha = (await gh("GET", `/contents/${path}?ref=${GH.branch}`)).sha; } catch (e) { if (e.status !== 404) throw e; }
+  return gh("PUT", `/contents/${path}`, Object.assign({ message, content: base64, branch: GH.branch }, sha ? { sha } : {}));
+}
+$("ghConnect").addEventListener("click", async () => {
+  const key = $("ghToken").value.trim(), hint = $("ghSetupHint");
+  if (!key) { hint.className = "hint warn"; hint.textContent = "Paste the key first."; return; }
+  hint.className = "hint"; hint.textContent = "Checking the key with GitHub…";
+  try {
+    const repo = await gh("GET", "", null, key);
+    await gh("GET", `/contents/data.js?ref=${GH.branch}`, null, key);
+    if (repo.permissions && repo.permissions.push === false) throw Object.assign(new Error("ro"), { why: "This key can only read. Set Contents to Read and write." });
+    store.setItem(KEY_GH, key); $("ghToken").value = ""; hint.textContent = "";
+    ghShow(); $("ghHint").className = "hint ok"; $("ghHint").textContent = "Connected. Publishing now takes one click.";
+  } catch (e) { hint.className = "hint bad"; hint.textContent = e.why || "That key didn't work."; }
+});
+$("ghForget").addEventListener("click", () => {
+  if (!confirm("Remove the GitHub key from this browser? You can connect again any time.")) return;
+  store.removeItem(KEY_GH); ghShow(); $("ghSetupHint").textContent = "Key removed from this browser.";
+});
+$("ghPublish").addEventListener("click", async () => {
+  const btn = $("ghPublish"), hint = $("ghHint");
+  if (comparable(data) === comparable(PUBLISHED) && !confirm("Nothing has changed since the last version on the website. Publish anyway?")) return;
+  btn.disabled = true; hint.className = "hint"; hint.textContent = "Publishing…";
+  try {
+    const when = new Date().toISOString().slice(0, 16).replace("T", " ");
+    await ghPut("data.js", b64(buildFile()), `Update menu and stores from the admin (${when} UTC)`);
+    PUBLISHED = clone(data); save();
+    hint.className = "hint ok"; hint.textContent = "Published. The website shows it in about a minute (sometimes a few). Refresh the site to see it.";
+    toast("Published");
+  } catch (e) {
+    hint.className = "hint bad"; hint.textContent = e.why || "Publishing didn't work. Your changes are still saved here.";
+  } finally { btn.disabled = false; }
+});
+
+// Photos: shrunk in the browser, then saved to assets/uploads/ in the site's
+// repository right away. The site uses one only after you publish.
+let photoTarget = null;
+function pickPhoto(p, path) {
+  if (!ghKey()) { toast("Connect the GitHub key in Publish first, then upload."); return; }
+  photoTarget = { id: p.id, path }; $("photoFile").click();
+}
+function shrink(file) {
+  return new Promise((ok, bad) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const max = 1400, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", .85).split(",")[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(Object.assign(new Error("img"), { why: "That file isn't a photo this browser can open. Try a JPG or PNG." })); };
+    img.src = url;
+  });
+}
+$("photoFile").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = "";
+  const t = photoTarget; photoTarget = null;
+  if (!f || !t) return;
+  const slug = (f.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "photo").slice(0, 40);
+  const path = `assets/uploads/${slug}-${Date.now().toString(36)}.jpg`;
+  toast("Uploading the photo…");
+  try {
+    await ghPut(path, await shrink(f), `Add photo ${path} from the admin`);
+    const p = data.products.find(x => x.id === t.id); if (p) setPath(p, t.path, path);
+    save(); renderProducts(); toast("Photo uploaded. It shows on the site after you publish.");
+  } catch (err) { toast(err.why || "The photo didn't upload. Try again."); }
+});
+
 // Reads a data.js as data only: takes the JSON between "MS_DATA =" and the last "}".
 function parseDataFile(text) {
   text = String(text || "");
@@ -651,7 +785,7 @@ $("passBtn").addEventListener("click", async () => {
 });
 $("previewLink").addEventListener("click", () => save());
 
-function renderAll() { renderProducts(); renderLocations(); renderPrices(); refreshCode(); save(); }
+function renderAll() { renderProducts(); renderLocations(); renderPrices(); refreshCode(); ghShow(); save(); }
 if (!window.MS_DATA) toast("data.js didn't load. Keep it next to admin.html.");
 })();
 </script>
