@@ -3,19 +3,19 @@
 window.MS_DATA = {
   "updated": "2026-12-12",
   "settings": {
-    "currency": "USD",
-    "showPrices": false
+    "currency": "LBP",
+    "showPrices": true
   },
   "products": [
     {
       "id": "velvet-duo",
       "available": true,
-      "featured": true,
+      "featured": false,
       "archived": false,
-      "price": 50.02,
+      "price": 200000,
       "img": "assets/velvet-duo.jpeg",
       "name": {
-        "en": "Velvet Duo22",
+        "en": "Velvet Duo",
         "ar": "Velvet Duo"
       },
       "desc": {
@@ -34,7 +34,15 @@ window.MS_DATA = {
         "en": "Custard + Strawberry Jello",
         "ar": "كاسترد + جيلو فراولة"
       },
-      "flavors": [],
+      "flavors": [
+        {
+          "name": {
+            "en": "",
+            "ar": ""
+          },
+          "img": ""
+        }
+      ],
       "sweetness": [
         {
           "en": "Light",
@@ -51,11 +59,11 @@ window.MS_DATA = {
       "available": true,
       "featured": false,
       "archived": false,
-      "price": null,
+      "price": 0,
       "img": "assets/jello-strawberry.jpeg",
       "name": {
-        "en": "Jello",
-        "ar": "جيلو"
+        "en": "Jello strawberry",
+        "ar": "جيلو فراولة"
       },
       "desc": {
         "en": "Wobbly, jewel-bright and refreshing - set by hand in our signature strawberry.",
@@ -78,6 +86,20 @@ window.MS_DATA = {
           "name": {
             "en": "Strawberry",
             "ar": "فراولة"
+          },
+          "img": "assets/jello-strawberry.jpeg"
+        },
+        {
+          "name": {
+            "en": "Forest Fruit",
+            "ar": "توت بري"
+          },
+          "img": "assets/jello-strawberry.jpeg"
+        },
+        {
+          "name": {
+            "en": "Banana",
+            "ar": "موز"
           },
           "img": "assets/jello-strawberry.jpeg"
         }
@@ -136,6 +158,45 @@ window.MS_DATA = {
           "img": "assets/custard-chocolate.jpeg"
         }
       ],
+      "sweetness": [
+        {
+          "en": "Light",
+          "ar": "خفيف"
+        },
+        {
+          "en": "Normal",
+          "ar": "عادي"
+        }
+      ]
+    },
+    {
+      "id": "p-mxktckk4",
+      "available": true,
+      "featured": false,
+      "archived": false,
+      "price": null,
+      "img": "",
+      "name": {
+        "en": "",
+        "ar": ""
+      },
+      "desc": {
+        "en": "",
+        "ar": ""
+      },
+      "tag": {
+        "en": "",
+        "ar": ""
+      },
+      "eyebrow": {
+        "en": "",
+        "ar": ""
+      },
+      "flavorNote": {
+        "en": "",
+        "ar": ""
+      },
+      "flavors": [],
       "sweetness": [
         {
           "en": "Light",
@@ -231,7 +292,7 @@ window.MS_DATA = {
     },
     {
       "id": "jeddayel-market",
-      "available": true,
+      "available": false,
       "archived": false,
       "name": {
         "en": "Jeddayel Market",
@@ -249,5 +310,6 @@ window.MS_DATA = {
       "lat": 34.149,
       "lng": 35.725
     }
-  ]
+  ],
+  "published": "2026-12-12T20:49:41.929Z"
 };
