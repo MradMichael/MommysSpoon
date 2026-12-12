@@ -379,6 +379,9 @@ html[dir="rtl"] .co-done ul{text-align:right}
 html[dir="rtl"] #lebanon-map{direction:ltr}
 html[dir="rtl"] input[type="tel"]{direction:ltr;text-align:right}
 @media(max-width:640px){html[dir="rtl"] .hero-badge{left:0}html[dir="rtl"] .hero-chip{right:0}}
+@keyframes msBump{0%{transform:scale(1)}35%{transform:scale(1.14)}70%{transform:scale(.96)}100%{transform:scale(1)}}
+.bump{animation:msBump .45s ease}
+@media(prefers-reduced-motion:reduce){.bump{animation:none}}
 </style>
 </head>
 <body>
@@ -1061,7 +1064,12 @@ function addToCart(item) {
   lastSent = null;
   const f = cart.find(i => keyOf(i) === keyOf(item));
   if (f) f.qty = Math.min(QTY_MAX, f.qty + item.qty); else cart.push(item);
-  saveCart(); renderCart(); openCart();
+  saveCart(); renderCart();
+  // Laptops open the cart; phones stay on the menu with a short note,
+  // and the cart button and order bar give a small bounce.
+  const isPhone = window.matchMedia ? window.matchMedia("(max-width: 860px)").matches : window.innerWidth <= 860;
+  if (!isPhone) openCart();
+  [cartBtn, document.getElementById("orderBarBtn")].forEach(el => { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); });
   showToast(T("toastAdded", { qty: item.qty, name: LT(item.product) }));
 }
 function changeQty(idx, d) { if (!cart[idx]) return; cart[idx].qty = Math.min(QTY_MAX, cart[idx].qty + d); if (cart[idx].qty <= 0) cart.splice(idx, 1); saveCart(); renderCart(); }
