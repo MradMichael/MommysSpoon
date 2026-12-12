@@ -103,6 +103,10 @@ td input{max-width:160px}
 .card ol li{margin-bottom:4px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 #codeOut{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:200px;margin-top:12px}
+.archived{margin-top:28px;padding-top:18px;border-top:1px dashed var(--line)}
+.archived h3{font-size:18px;margin-bottom:4px}
+.archived>p{font-size:13.5px;color:var(--brown-soft);margin-bottom:12px}
+.archived .item-head{cursor:default;flex-wrap:wrap}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--espresso);color:#fff;padding:10px 20px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}.row.fl{grid-template-columns:1fr 1fr}.row.fl .img-in{grid-column:1/2}.coords{grid-template-columns:1fr 1fr}.coords .btn{grid-column:1/-1}.item-head img{width:42px;height:42px}}
@@ -252,7 +256,7 @@ function normalize(d) {
     if (!p) return;
     out.products.push({
       id: String(p.id || ("p-" + Math.random().toString(36).slice(2, 8))),
-      available: p.available !== false, featured: !!p.featured,
+      available: p.available !== false, featured: !!p.featured, archived: !!p.archived,
       price: p.price === "" || p.price == null || !isFinite(+p.price) ? null : +p.price,
       img: String(p.img || ""),
       name: tx(p.name), desc: tx(p.desc), tag: tx(p.tag), eyebrow: tx(p.eyebrow), flavorNote: tx(p.flavorNote),
@@ -265,7 +269,7 @@ function normalize(d) {
     const num = v => v === "" || v == null || !isFinite(+v) ? null : +v;
     out.locations.push({
       id: String(l.id || ("l-" + Math.random().toString(36).slice(2, 8))),
-      available: l.available !== false,
+      available: l.available !== false, archived: !!l.archived,
       name: tx(l.name), area: tx(l.area), note: tx(l.note),
       mapsUrl: String(l.mapsUrl || ""), lat: num(l.lat), lng: num(l.lng)
     });
@@ -350,8 +354,9 @@ const open = { products: new Set(), locations: new Set() };
 // ─── Products ───────────────────────────────────────────────────────────────
 function renderProducts() {
   const list = $("productList");
-  if (!data.products.length) { list.innerHTML = `<p class="intro">No products yet.</p>`; return; }
-  list.innerHTML = imgOptions() + data.products.map((p, i) => {
+  if (!data.products.some(p => !p.archived)) list.innerHTML = `<p class="intro">No products on the list.</p>`;
+  else list.innerHTML = imgOptions() + data.products.map((p, i) => {
+    if (p.archived) return "";
     const img = (p.flavors[0] && p.flavors[0].img) || p.img;
     const isOpen = open.products.has(p.id);
     return `<div class="item${p.available ? "" : " off"}" data-i="${i}">
@@ -361,8 +366,8 @@ function renderProducts() {
         ${p.featured ? `<span class="pill feat">Featured</span>` : ""}
         <span class="pill ${p.available ? "on" : ""}">${p.available ? "On the menu" : "Hidden"}</span>
         <div class="item-tools">
-          <button class="icon-btn" type="button" data-move="-1" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
-          <button class="icon-btn" type="button" data-move="1" aria-label="Move down" ${i === data.products.length - 1 ? "disabled" : ""}>↓</button>
+          <button class="icon-btn" type="button" data-move="-1" aria-label="Move up" ${neighbor(data.products, i, -1) < 0 ? "disabled" : ""}>↑</button>
+          <button class="icon-btn" type="button" data-move="1" aria-label="Move down" ${neighbor(data.products, i, 1) < 0 ? "disabled" : ""}>↓</button>
         </div>
       </div>
       ${isOpen ? `<div class="item-body">
@@ -398,10 +403,11 @@ function renderProducts() {
           </div>`).join("")}
           <button class="btn ghost small" type="button" data-add-sweet>+ Add sweetness</button>
         </div>
-        <div class="btns" style="margin-top:16px"><button class="btn danger small" type="button" data-delete>Delete product</button></div>
+        <div class="btns" style="margin-top:16px"><button class="btn danger small" type="button" data-archive>Archive product</button></div>
       </div>` : ""}
     </div>`;
   }).join("");
+  list.insertAdjacentHTML("beforeend", archivedHtml("products"));
 }
 $("productList").addEventListener("input", e => {
   const item = e.target.closest(".item"); if (!item) return;
@@ -438,18 +444,47 @@ $("addProduct").addEventListener("click", () => {
   const last = $("productList").lastElementChild; last && last.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
-// Shared clicks for both lists: open/close, move, delete.
+// Next item in the same group (active or archived), or -1.
+function neighbor(arr, i, dir) {
+  for (let j = i + dir; j >= 0 && j < arr.length; j += dir) if (!!arr[j].archived === !!arr[i].archived) return j;
+  return -1;
+}
+// Archived items: off the website, kept in data.js, restore or delete for good.
+function archivedHtml(kind) {
+  const arr = data[kind];
+  const rows = arr.map((o, i) => o.archived ? `<div class="item off" data-i="${i}">
+      <div class="item-head">
+        <div class="item-title"><b>${esc(o.name.en || o.name.ar || "Untitled")}</b><span>${esc(o.name.ar)}</span></div>
+        <div class="item-tools">
+          <button class="btn ghost small" type="button" data-restore>Restore</button>
+          <button class="btn danger small" type="button" data-purge>Delete for good</button>
+        </div>
+      </div>
+    </div>` : "").join("");
+  if (!rows) return "";
+  const n = arr.filter(o => o.archived).length;
+  return `<div class="archived"><h3>Archived (${n})</h3><p>Not on the website. Restore to bring back, or delete for good.</p>${rows}</div>`;
+}
+
+// Shared clicks for both lists: open/close, move, archive, restore, delete.
 function listClick(e, kind, rerender, extra) {
   const item = e.target.closest(".item"); if (!item) return;
   const arr = data[kind], i = +item.dataset.i, obj = arr[i];
   const b = e.target.closest("button");
   if (b) {
     e.stopPropagation();
-    if (b.dataset.move) { const j = i + +b.dataset.move; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; save(); rerender(); return; }
-    if ("delete" in b.dataset) {
-      const name = obj.name.en || obj.name.ar || "this item";
-      if (!confirm(`Delete ${name}? You can bring it back with Discard my changes until you publish.`)) return;
-      arr.splice(i, 1); save(); rerender(); return;
+    const name = obj.name.en || obj.name.ar || "this item";
+    if (b.dataset.move) { const j = neighbor(arr, i, +b.dataset.move); if (j < 0) return; [arr[i], arr[j]] = [arr[j], arr[i]]; save(); rerender(); return; }
+    if ("archive" in b.dataset) {
+      obj.archived = true; if (kind === "products") obj.featured = false;
+      open[kind].delete(obj.id); save(); rerender(); renderPrices();
+      toast(`${name} archived. It's off the website and can be restored below.`); return;
+    }
+    if ("restore" in b.dataset) { obj.archived = false; save(); rerender(); renderPrices(); toast(`${name} restored`); return; }
+    if ("purge" in b.dataset) {
+      if (!obj.archived) return; // only archived items can be deleted
+      if (!confirm(`Delete ${name} for good? This can't be undone once you publish.`)) return;
+      arr.splice(i, 1); save(); rerender(); toast(`${name} deleted`); return;
     }
     if (extra && extra(obj, b)) { save(); rerender(); }
     return;
@@ -474,8 +509,9 @@ function coordsFromUrl(url) {
 }
 function renderLocations() {
   const list = $("locationList");
-  if (!data.locations.length) { list.innerHTML = `<p class="intro">No locations yet.</p>`; return; }
-  list.innerHTML = data.locations.map((l, i) => {
+  if (!data.locations.some(l => !l.archived)) list.innerHTML = `<p class="intro">No locations on the list.</p>`;
+  else list.innerHTML = data.locations.map((l, i) => {
+    if (l.archived) return "";
     const isOpen = open.locations.has(l.id);
     const pinned = l.lat != null && l.lng != null;
     return `<div class="item${l.available ? "" : " off"}" data-i="${i}">
@@ -484,8 +520,8 @@ function renderLocations() {
         <span class="pill ${pinned ? "on" : ""}">${pinned ? "On the map" : "No pin"}</span>
         <span class="pill ${l.available ? "on" : ""}">${l.available ? "Shown" : "Hidden"}</span>
         <div class="item-tools">
-          <button class="icon-btn" type="button" data-move="-1" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
-          <button class="icon-btn" type="button" data-move="1" aria-label="Move down" ${i === data.locations.length - 1 ? "disabled" : ""}>↓</button>
+          <button class="icon-btn" type="button" data-move="-1" aria-label="Move up" ${neighbor(data.locations, i, -1) < 0 ? "disabled" : ""}>↑</button>
+          <button class="icon-btn" type="button" data-move="1" aria-label="Move down" ${neighbor(data.locations, i, 1) < 0 ? "disabled" : ""}>↓</button>
         </div>
       </div>
       ${isOpen ? `<div class="item-body">
@@ -502,11 +538,12 @@ function renderLocations() {
         <p class="hint" data-hint></p>
         <div class="btns" style="margin-top:12px">
           ${pinned ? `<a class="btn ghost small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lng}">Check the pin in Google Maps</a>` : ""}
-          <button class="btn danger small" type="button" data-delete>Delete location</button>
+          <button class="btn danger small" type="button" data-archive>Archive location</button>
         </div>
       </div>` : ""}
     </div>`;
   }).join("");
+  list.insertAdjacentHTML("beforeend", archivedHtml("locations"));
 }
 $("locationList").addEventListener("input", e => {
   const item = e.target.closest(".item"); if (!item) return;
@@ -546,7 +583,7 @@ function renderPrices() {
   $("currency").value = data.settings.currency;
   $("showPrices").checked = data.settings.showPrices;
   $("showPricesNote").textContent = data.settings.showPrices ? "Prices will show on the menu, in the cart and in the WhatsApp message once you publish." : "Prices are saved for your records and stay off the website.";
-  $("priceRows").innerHTML = data.products.length ? data.products.map((p, i) => `<tr><td>${esc(p.name.en || "New product")}${p.available ? "" : " <span class=\"pill\">Hidden</span>"}</td><td><input type="number" min="0" step="0.01" data-i="${i}" value="${p.price == null ? "" : p.price}" placeholder="Not set" aria-label="Price of ${esc(p.name.en)}" /></td></tr>`).join("") : `<tr><td colspan="2">No products yet.</td></tr>`;
+  $("priceRows").innerHTML = data.products.some(p => !p.archived) ? data.products.map((p, i) => p.archived ? "" : `<tr><td>${esc(p.name.en || "New product")}${p.available ? "" : " <span class=\"pill\">Hidden</span>"}</td><td><input type="number" min="0" step="0.01" data-i="${i}" value="${p.price == null ? "" : p.price}" placeholder="Not set" aria-label="Price of ${esc(p.name.en)}" /></td></tr>`).join("") : `<tr><td colspan="2">No products yet.</td></tr>`;
 }
 $("priceRows").addEventListener("input", e => { const i = e.target.dataset.i; if (i == null) return; data.products[+i].price = e.target.value === "" ? null : Math.max(0, +e.target.value); save(); });
 $("currency").addEventListener("change", e => { data.settings.currency = e.target.value; save(); });
