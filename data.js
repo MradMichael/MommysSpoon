@@ -12,10 +12,10 @@ window.MS_DATA = {
       "available": true,
       "featured": true,
       "archived": false,
-      "price": 50,
+      "price": 50.02,
       "img": "assets/velvet-duo.jpeg",
       "name": {
-        "en": "Velvet Duo",
+        "en": "Velvet Duo22",
         "ar": "Velvet Duo"
       },
       "desc": {
