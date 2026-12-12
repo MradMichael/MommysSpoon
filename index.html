@@ -159,8 +159,8 @@ section{position:relative}
 .add-btn{flex:1;justify-content:center;padding:13px 16px}
 .add-btn.added{background:var(--wa);box-shadow:0 12px 28px rgba(37,211,102,.3)}
 .locations{padding:108px 0;background:var(--cream-deep)}
-.loc-grid{display:grid;grid-template-columns:1fr 380px;gap:34px;align-items:stretch}
-#lebanon-map{height:540px;border-radius:var(--r-lg);box-shadow:var(--shadow-md);z-index:1;background:#e8e2d6}
+.loc-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:34px;align-items:stretch}
+#lebanon-map{overflow:hidden;height:540px;border-radius:var(--r-lg);box-shadow:var(--shadow-md);z-index:1;background:#e8e2d6}
 .ms-tiles{filter:saturate(.8) sepia(.12) brightness(1.03)}
 .tiles-note{display:none;position:absolute;inset:auto 12px 12px 12px;z-index:800;background:rgba(255,253,248,.95);border-radius:12px;padding:10px 14px;font-size:.9rem;color:var(--ink,#4a3328);text-align:center}
 #lebanon-map.tiles-down .tiles-note{display:block}
@@ -265,7 +265,7 @@ footer{background:var(--espresso-deep);color:#E7D8CC;padding:66px 0 32px}
 @keyframes rise{from{transform:translateY(24px)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal,.js .rise{transform:none!important;transition:none!important;animation:none!important}.fab{animation:none}*{transition-duration:.01ms!important}}
 @media(max-width:1000px){.hero-grid{grid-template-columns:1fr;gap:44px;text-align:center}.hero .lede{margin-left:auto;margin-right:auto}.hero-cta,.hero-tags{justify-content:center}.hero-visual{order:-1;max-width:400px}.featured-card{grid-template-columns:1fr}.featured-media{min-height:300px;aspect-ratio:16/10}.contact-grid{grid-template-columns:1fr;gap:34px}}
-@media(max-width:860px){.timeline{grid-template-columns:repeat(2,1fr)}.timeline::before{display:none}.loc-grid{grid-template-columns:1fr}.loc-list{flex-direction:row;max-height:none;overflow-x:auto}.loc-item{min-width:250px}}
+@media(max-width:860px){.timeline{grid-template-columns:repeat(2,1fr)}.timeline::before{display:none}.loc-grid{grid-template-columns:minmax(0,1fr)}.loc-list{flex-direction:row;max-height:none;overflow-x:auto}.loc-item{min-width:250px}}
 @media(max-width:760px){.nav-links,.nav-wa{display:none}.menu-toggle{display:block}}
 @media(max-width:640px){.wrap{padding:0 22px}.hero{padding:46px 0 72px}.story,.menu,.locations,.contact{padding:74px 0}.menu-grid{grid-template-columns:1fr}.featured-body{padding:34px 28px}.form-row{grid-template-columns:1fr}.contact-form{padding:32px 26px}.section-head{margin-bottom:44px}.hero-badge{right:0;padding:12px 14px}.hero-chip{left:0}}
 
@@ -391,6 +391,9 @@ html[dir="rtl"] input[type="tel"]{direction:ltr;text-align:right}
 @keyframes msBump{0%{transform:scale(1)}35%{transform:scale(1.14)}70%{transform:scale(.96)}100%{transform:scale(1)}}
 .bump{animation:msBump .45s ease}
 @media(prefers-reduced-motion:reduce){.bump{animation:none}}
+/* Keep the page exactly as wide as the phone: grid items may shrink, and nothing spills sideways. */
+.loc-grid>*,.hero-grid>*,.contact-grid>*,.featured-card>*{min-width:0}
+@supports(overflow:clip){html,body{overflow-x:clip}}
 /* ─── Animations (all off when the phone or computer asks for less motion) ─── */
 .js .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
 .js .reveal.in{opacity:1;transform:none}
